@@ -13,8 +13,8 @@ const valid = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email.trim());
 const slot = '<!-- @contact-email: preenchido no build a partir de site.config.json -->';
 
 const block = valid
-  ? `<a class="contact-email" href="mailto:${email.trim()}">${email.trim()} <span aria-hidden="true">↗</span></a>`
-  : `<p class="contact-pending">O email de contacto fica aqui em breve.</p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
+  ? `<a class="contact-line" href="mailto:${email.trim()}"><span class="contact-line__k">Email</span><span class="contact-line__v">${email.trim()} <span class="contact-line__arrow" aria-hidden="true">↗</span></span></a>`
+  : `<p class="contact-line contact-pending"><span class="contact-line__k">Email</span><span class="contact-line__v">Disponível em breve</span></p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });

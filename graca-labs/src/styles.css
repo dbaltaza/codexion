@@ -272,19 +272,51 @@ h2.label { font-weight: 400; }
   font-size: clamp(3rem, 1rem + 8vw, 9rem);
   font-weight: 600; letter-spacing: -0.045em; line-height: .94;
 }
-.contact__text, .contact .button, .contact-pending, .contact-email { grid-column: 9 / span 4; }
+.contact__text, .contact .button { grid-column: 9 / span 4; }
 .contact__text { color: var(--muted); font-size: 1.125rem; max-width: 26ch; align-self: end; }
 .contact .button { margin-top: 1.5rem; justify-self: start; }
-.contact-pending { margin-top: 1.5rem; color: var(--dim); font-size: 1.125rem; }
-.contact-email {
-  grid-column: 1 / -1; justify-self: start; margin-top: clamp(2rem, 4vw, 3rem);
-  font-size: clamp(1.5rem, .9rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.03em;
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em;
-  overflow-wrap: anywhere; transition: color .2s;
+
+/* Contacto da homepage: título, o que preparar, e a linha do email a toda a largura */
+.talk {
+  padding: clamp(4.5rem, 10vw, 8rem) 0 clamp(4rem, 8vw, 6rem);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 2rem);
+  row-gap: clamp(2.5rem, 5vw, 4rem);
 }
-.contact-email span { display: inline-block; transition: transform .3s var(--ease-out); }
-.contact-email:hover { color: var(--accent); }
-.contact-email:hover span { transform: translate(3px, -3px); }
+.talk__head { grid-column: 1 / span 6; }
+.talk h2 {
+  font-size: clamp(2.75rem, 1rem + 5.2vw, 6rem);
+  font-weight: 500; letter-spacing: -0.045em; line-height: .98; text-wrap: balance;
+}
+.talk__lede { margin-top: 1.5rem; max-width: 28ch; color: var(--muted); font-size: clamp(1.125rem, 1rem + .3vw, 1.3rem); line-height: 1.4; }
+.talk__prep { grid-column: 8 / -1; align-self: end; }
+.talk__prep h3 { font-size: 1rem; font-weight: 400; color: var(--dim); }
+.talk__list { list-style: none; margin-top: 1rem; }
+.talk__list li { padding: .85rem 0; border-top: 1px solid var(--line); font-size: 1.0625rem; }
+.talk__list li:last-child { border-bottom: 1px solid var(--line); }
+.talk__hint { margin-top: 1.25rem; color: var(--muted); }
+.talk__hint .text-link { margin-left: .35rem; }
+
+.contact-line {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap;
+  padding: clamp(1.25rem, 2.5vw, 2rem) 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.contact-line__k { font-size: .9375rem; color: var(--dim); }
+.contact-line__v {
+  font-size: clamp(1.5rem, .9rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.contact-pending .contact-line__v { color: var(--dim); }
+a.contact-line { transition: border-color .3s; }
+a.contact-line .contact-line__v { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: color .2s; }
+.contact-line__arrow { display: inline-block; transition: transform .3s var(--ease-out); }
+a.contact-line:hover { border-color: var(--muted); }
+a.contact-line:hover .contact-line__v { color: var(--accent); }
+a.contact-line:hover .contact-line__arrow { transform: translate(3px, -3px); }
+@media (max-width: 59.99em) {
+  .talk__head, .talk__prep { grid-column: 1 / -1; }
+}
 /* contacto da calculadora: só texto, mais pequeno */
 .contact__inner--small h2 { font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 1.02; }
 
