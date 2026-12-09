@@ -44,14 +44,14 @@
           <label for="pessoas">Pessoas a fazer este trabalho</label>
           <div class="field__row">
             <input type="range" id="pessoas-r" min="1" max="100" step="1" value="5" aria-hidden="true" tabindex="-1">
-            <input type="text" id="pessoas" name="pessoas" min="1" max="10000" step="1" value="5" inputmode="numeric" autocomplete="off">
+            <span class="field__input field__input--wide"><input type="text" id="pessoas" name="pessoas" min="1" max="10000" step="1" value="5" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">pessoas</span></span>
           </div>
         </div>
         <div class="field">
           <label for="horas">Horas por semana, por pessoa, em tarefas repetitivas</label>
           <div class="field__row">
             <input type="range" id="horas-r" min="0" max="60" step="1" value="8" aria-hidden="true" tabindex="-1">
-            <input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off">
+            <span class="field__input"><input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">h</span></span>
           </div>
         </div>
         <div class="field">
@@ -59,7 +59,7 @@
           <p class="field__hint">Salário com encargos, a dividir pelas horas trabalhadas.</p>
           <div class="field__row">
             <input type="range" id="custo-r" min="0" max="120" step="1" value="22" aria-hidden="true" tabindex="-1">
-            <input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off">
+            <span class="field__input"><input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">€/h</span></span>
           </div>
         </div>
         <div class="field">
@@ -67,7 +67,7 @@
           <p class="field__hint">Raramente é tudo. Se não souber, comece por metade.</p>
           <div class="field__row">
             <input type="range" id="auto-r" min="0" max="100" step="5" value="50" aria-hidden="true" tabindex="-1">
-            <input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off">
+            <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
           </div>
         </div>
         <details class="field field--more">
@@ -75,13 +75,14 @@
           <label for="semanas">Semanas de trabalho por ano</label>
           <p class="field__hint">52 semanas menos férias e feriados.</p>
           <div class="field__row">
-            <input type="text" id="semanas" name="semanas" min="1" max="52" step="1" value="45" inputmode="numeric" autocomplete="off">
+            <span class="field__input"><input type="text" id="semanas" name="semanas" min="1" max="52" step="1" value="45" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">sem.</span></span>
           </div>
         </details>
         <button type="button" class="calc__reset" id="reset">Repor valores</button>
       </form>
 
       <div class="calc__result" aria-live="polite">
+        <div class="calc__result-in">
         <p class="label">Custo por ano</p>
         <p class="big" id="r-ano">—</p>
         <dl class="facts">
@@ -91,11 +92,14 @@
         </dl>
         <div class="ticker">
           <p class="label">Este ano, até agora</p>
-          <p class="ticker__value" id="r-tick" aria-live="off">—</p>
+          <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick" aria-live="off">—</span></p>
           <p class="ticker__note">O custo anual repartido de 1 de janeiro até este segundo.</p>
+        </div>
         </div>
       </div>
     </section>
+
+    <div class="calc__peek" id="peek" aria-hidden="true"><span>Custo por ano</span><strong id="peek-v">—</strong></div>
 
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">

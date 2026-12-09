@@ -61,6 +61,17 @@
     try { localStorage.removeItem(KEY); } catch {}
     update();
   });
+  // a parte do slider à esquerda do botão fica preenchida
+  const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+
+  // no telemóvel, quando o resultado sai do ecrã, mostra o total numa barra em baixo
+  const peek = $('peek'), result = document.querySelector('.calc__result'), form = $('calc');
+  if ('IntersectionObserver' in window) {
+    let resultSeen = false, formSeen = false;
+    const set = () => peek.classList.toggle('is-on', formSeen && !resultSeen);
+    new IntersectionObserver(([e]) => { resultSeen = e.isIntersecting; set(); }).observe(result);
+    new IntersectionObserver(([e]) => { formSeen = e.isIntersecting; set(); }, { rootMargin: '0px 0px -30% 0px' }).observe(form);
+  }
   let year = 0;
 
   function update() {
@@ -69,6 +80,8 @@
     year = hours * c;
     const month = year / 12;
     $('r-ano').textContent = eur.format(year);
+    $('peek-v').textContent = eur.format(year);
+    for (const f of fields) fill($(f + '-r'));
     $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
     $('r-horas').textContent = num.format(hours) + ' h';
     const fte = hours / (40 * w);   // uma pessoa a tempo inteiro = 40 h × semanas por ano
@@ -85,7 +98,7 @@
     const width = innerWidth < 600 ? 22 : 48;
     const lines = rows.map(([m, v]) => {
       const len = Math.max(v > 0 ? 1 : 0, Math.round(v / max * width));
-      return `${String(m).padStart(2)} meses  ${'█'.repeat(len)}${'░'.repeat(width - len)}  ${eur.format(v)}`;
+      return `${String(m).padStart(2)} meses  ${'█'.repeat(len)}${'·'.repeat(width - len)}  ${eur.format(v)}`;
     });
     $('bars').textContent = lines.join('\n');
     $('wait-rows').innerHTML = rows.map(([m, v]) => `<tr><td>${m} meses</td><td>${eur.format(v)}</td></tr>`).join('');
