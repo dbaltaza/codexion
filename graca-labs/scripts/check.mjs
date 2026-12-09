@@ -63,10 +63,11 @@ if (meta.imgAlt) problems.push('imagem sem alt');
 if (meta.contactLinks.some(h => h !== '#contacto' && !h.startsWith('mailto:'))) problems.push(`links de contacto: ${meta.contactLinks}`);
 
 // Tab order: every link must be reachable by keyboard.
-const tabbed = [];
-for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); tabbed.push(await page.evaluate(() => document.activeElement?.textContent.trim())); }
+await page.evaluate(() => document.querySelectorAll('a').forEach((a, i) => a.dataset.k = i));
+const tabbed = new Set();
+for (let i = 0; i < 60; i++) { await page.keyboard.press('Tab'); const k = await page.evaluate(() => document.activeElement?.dataset?.k); if (k != null) tabbed.add(k); }
 const linkCount = await page.locator('a').count();
-if (new Set(tabbed.filter(Boolean)).size < linkCount) problems.push(`teclado alcança ${new Set(tabbed).size} de ${linkCount} links`);
+if (tabbed.size < linkCount) problems.push(`teclado alcança ${tabbed.size} de ${linkCount} links`);
 
 if (meta.pending) {
   const msg = 'falta o email de contacto em site.config.json';

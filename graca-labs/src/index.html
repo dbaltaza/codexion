@@ -177,14 +177,31 @@
     </section>
   </main>
 
-  <footer class="frame site-footer">
-    <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
-    <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
-      <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
-      <pre class="ascii__out" aria-hidden="true"></pre>
-    </figure>
-    <p class="site-footer__legal">Graça Labs · Lisboa<span class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</span></p>
-    <p class="site-footer__credit">Mapas: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> e Natural Earth.</p>
+  <section class="closing" aria-labelledby="fecho-title">
+    <div class="frame closing__inner">
+      <h2 id="fecho-title" class="closing__title">Automação que fica a correr.</h2>
+      <div class="closing__actions">
+        <a class="button button--ghost" href="calculadora.html">Fazer as contas</a>
+        <a class="button" href="#contacto">Vamos conversar <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="frame site-footer__row">
+      <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
+      <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+        <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
+        <pre class="ascii__out" aria-hidden="true"></pre>
+      </figure>
+      <nav class="site-footer__nav" aria-label="Rodapé">
+        <a href="#estudio">Estúdio</a><span aria-hidden="true">·</span><a href="calculadora.html">Calculadora</a><span aria-hidden="true">·</span><a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+    <div class="frame site-footer__base">
+      <p>© 2026 · Graça Labs · Lisboa</p>
+      <p class="site-footer__credit">Mapas: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> e Natural Earth.</p>
+    </div>
   </footer>
 </body>
 </html>
