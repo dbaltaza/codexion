@@ -1,0 +1,29 @@
+// Copia src/ para dist/ e preenche o email de contacto a partir de site.config.json.
+// Sem dependências: só Node 18+.
+import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = join(root, 'src');
+const dist = join(root, 'dist');
+const { email = '' } = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
+
+const valid = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email.trim());
+const slot = '<!-- @contact-email: preenchido no build a partir de site.config.json -->';
+
+const block = valid
+  ? `<a class="text-link" href="mailto:${email.trim()}">${email.trim()} <span class="arrow" aria-hidden="true">↗</span></a>`
+  : `<p class="contact-pending">Email de contacto por configurar em <code>site.config.json</code>. Não publicar sem ele.</p>`;
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+cpSync(src, dist, { recursive: true });
+cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
+
+const html = readFileSync(join(src, 'index.html'), 'utf8');
+if (!html.includes(slot)) throw new Error('Marcador do email não encontrado em src/index.html');
+writeFileSync(join(dist, 'index.html'), html.replace(slot, block));
+
+console.log(valid ? `build ok → dist/ (email: ${email.trim()})`
+                  : 'build ok → dist/  ⚠ falta o email em site.config.json (a secção Contacto mostra um aviso)');

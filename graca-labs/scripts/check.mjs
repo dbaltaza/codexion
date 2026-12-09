@@ -1,0 +1,74 @@
+// Verificações da página construída em dist/: metadados, âncoras, imagem,
+// scroll horizontal e texto cortado em vários tamanhos de ecrã.
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+import { loadPlaywright } from './pw.mjs';
+
+const release = process.argv.includes('--release');
+const url = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'index.html')).href;
+const { chromium } = loadPlaywright();
+const browser = await chromium.launch();
+const problems = [];
+
+for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.goto(url);
+  await page.waitForLoadState('load');
+  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+  const r = await page.evaluate(() => {
+    const out = [];
+    const de = document.documentElement;
+    if (de.scrollWidth > de.clientWidth) out.push(`scroll horizontal (${de.scrollWidth} > ${de.clientWidth})`);
+    for (const el of document.querySelectorAll('h1,h2,h3,p,a,li')) {
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible')
+        out.push(`texto cortado em <${el.tagName.toLowerCase()}>: ${el.textContent.trim().slice(0, 40)}`);
+      const b = el.getBoundingClientRect();
+      if (b.width && (b.right > de.clientWidth + 1 || b.left < -1) && !el.closest('.hero__art'))
+        out.push(`fora do ecrã: <${el.tagName.toLowerCase()}> ${el.textContent.trim().slice(0, 40)}`);
+    }
+    const img = document.querySelector('.hero__art img');
+    if (!img.complete || !img.naturalWidth) out.push('gravura não carregou');
+    const h1 = document.querySelector('h1');
+    const lines = Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight));
+    return { out, h1Lines: lines };
+  });
+  r.out.forEach(p => problems.push(`[${width}px] ${p}`));
+  if (width >= 1024 && r.h1Lines !== 2) problems.push(`[${width}px] o H1 ocupa ${r.h1Lines} linhas (esperado 2)`);
+  await page.close();
+}
+
+const page = await browser.newPage();
+await page.goto(url);
+const meta = await page.evaluate(() => ({
+  lang: document.documentElement.lang,
+  title: document.title,
+  desc: document.querySelector('meta[name=description]')?.content,
+  anchors: [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href'))
+    .filter(h => h.length > 1 && !document.getElementById(h.slice(1))),
+  imgDims: [...document.images].filter(i => !i.getAttribute('width') || !i.getAttribute('height')).length,
+  imgAlt: [...document.images].filter(i => !i.alt).length,
+  pending: !!document.querySelector('.contact-pending'),
+  contactLinks: [...document.querySelectorAll('a')].filter(a => a.textContent.includes('Contacto') || a.textContent.includes('Vamos conversar')).map(a => a.getAttribute('href')),
+}));
+if (meta.lang !== 'pt-PT') problems.push('lang não é pt-PT');
+if (!meta.title) problems.push('sem <title>');
+if (!meta.desc) problems.push('sem meta description');
+if (meta.anchors.length) problems.push(`âncoras sem destino: ${meta.anchors.join(', ')}`);
+if (meta.imgDims) problems.push('imagem sem width/height');
+if (meta.imgAlt) problems.push('imagem sem alt');
+if (meta.contactLinks.some(h => h !== '#contacto')) problems.push(`links de contacto: ${meta.contactLinks}`);
+
+// Tab order: every link must be reachable by keyboard.
+const tabbed = [];
+for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); tabbed.push(await page.evaluate(() => document.activeElement?.textContent.trim())); }
+const linkCount = await page.locator('a').count();
+if (new Set(tabbed.filter(Boolean)).size < linkCount) problems.push(`teclado alcança ${new Set(tabbed).size} de ${linkCount} links`);
+
+if (meta.pending) {
+  const msg = 'falta o email de contacto em site.config.json';
+  release ? problems.push(msg) : console.warn('⚠ ' + msg);
+}
+await browser.close();
+
+if (problems.length) { console.error('✗ ' + problems.join('\n✗ ')); process.exit(1); }
+console.log(`✓ checks ok (${linkCount} links, 7 larguras)${release ? ' — pronto para publicar' : ''}`);
