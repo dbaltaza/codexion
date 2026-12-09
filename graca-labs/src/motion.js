@@ -3,7 +3,8 @@
 (() => {
   const RAMP = ' .:-=+*LG#%@';            // do mais claro ao mais denso; G e L de Graça Labs
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let CELL = 0.6;                         // largura/altura de um carácter; medido abaixo
+  let CELL = 0.6;
+  const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos                         // largura/altura de um carácter; medido abaixo
 
   // ---- revelações ---------------------------------------------------------
   const reveal = document.querySelectorAll('[data-reveal]');
@@ -126,8 +127,16 @@
         this.lum[i] = Math.min(1, Math.max(0, (this.lum[i] - .06) / .94) ** 0.62 * 1.1);
       const font = (this.hero ? box.width : box.width * 1.1) / (cols * CELL);
       this.out.style.fontSize = font.toFixed(2) + 'px';
-      if (this.hero) this.findTowers();
+      if (this.hero) { this.addSky(Math.round(rows * .3)); this.findTowers(); }
       this.draw(calm || !this.hero ? 0 : -1);
+    }
+
+    // céu vazio por cima da gravura, para as ondas dos sinos terem onde crescer
+    addSky(pad) {
+      const lum = new Float32Array((this.rows + pad) * this.cols);
+      lum.set(this.lum, pad * this.cols);
+      this.lum = lum; this.rows += pad;
+      this.noise = new Float32Array(lum.length).map(() => Math.random());
     }
 
     // os dois topos das torres: as células claras mais altas, afastadas entre si
@@ -136,7 +145,9 @@
       for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) if (lum[y * cols + x] > .3) { top[x] = y; break; }
       const order = [...top.keys()].sort((a, b) => top[a] - top[b]);
       const a = order[0], b = order.find(x => Math.abs(x - a) > cols * .08);
-      this.towers = [a, b].filter(x => x != null).map(x => ({ x, y: top[x] }));
+      // cada onda morre antes de chegar à borda mais próxima (o lado direito e o fundo já se desvanecem)
+      const reach = (x, y) => Math.min(x * CELL, (cols * .78 - x) * CELL, y, rows * .8 - y);
+      this.towers = [a, b].filter(x => x != null).map(x => ({ x, y: top[x], max: Math.max(6, reach(x, top[x]) - 1.5) }));
     }
 
     onVisible() { if (this.hero && this.t0 == null) this.t0 = performance.now(); }
@@ -149,9 +160,9 @@
       if (beat >= 0 && beat !== this.beat && this.towers?.length) {
         this.beat = beat;
         const tw = this.towers[beat % this.towers.length];
-        this.rings.push({ ...tw, t0: t }, { ...tw, t0: t + 380 });
+        for (let k = 0; k < 3; k++) this.rings.push({ ...tw, t0: t + k * 420 });
       }
-      this.rings = this.rings.filter(r => t - r.t0 < 4200);
+      this.rings = this.rings.filter(r => (t - r.t0) / 1000 * RING_SPEED < r.max);
       this.drawHero(t);
     }
 
@@ -172,9 +183,9 @@
           let ring = 0;
           for (const r of rings) {
             const a = (t - r.t0) / 1000; if (a < 0) continue;
-            const dx = (x - r.x) * CELL * 1.7, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy);
-            const off = Math.abs(d - a * 34);
-            if (off < 1.4) ring += (1 - off / 1.4) * Math.max(0, 1 - a / 4.2) * .55;
+            const dx = (x - r.x) * CELL, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy);
+            const rad = a * RING_SPEED, off = Math.abs(d - rad);
+            if (off < 1.4) ring += (1 - off / 1.4) * (1 - rad / r.max) ** 1.5 * .6;
           }
           if (v < .035 && ring < .12) { s += ' '; continue; }
           if (v < .035) { s += ring > .3 ? '-' : (ring > .2 ? ':' : '.'); continue; }
