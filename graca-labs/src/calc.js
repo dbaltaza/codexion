@@ -31,12 +31,14 @@
     const out = !Number.isFinite(raw) || raw !== ok;
     el.value = show(id, ok);
     const r = $(id + '-r'); if (r) r.value = ok;
+    el.setAttribute('aria-invalid', String(out));
     note.textContent = out ? `Use um valor entre ${num.format(+el.min)} e ${num.format(+el.max)}. Ficou ${show(id, ok)}.` : '';
     update();
   };
   for (const id of [...fields, 'semanas']) {
     const note = document.createElement('p');
-    note.className = 'field__error'; note.setAttribute('aria-live', 'polite');
+    note.className = 'field__error'; note.id = id + '-erro'; note.setAttribute('aria-live', 'polite');
+    $(id).setAttribute('aria-describedby', note.id);
     $(id).closest('.field__row').after(note);
     $(id).addEventListener('change', () => fix(id));
   }
@@ -57,6 +59,7 @@
       const el = $(id); el.value = el.defaultValue; delete last[id];
       const r = $(id + '-r'); if (r) r.value = el.defaultValue;
       el.closest('.field').querySelector('.field__error').textContent = '';
+      el.removeAttribute('aria-invalid');
     }
     try { localStorage.removeItem(KEY); } catch {}
     update();
@@ -72,7 +75,7 @@
     new IntersectionObserver(([e]) => { resultSeen = e.isIntersecting; set(); }).observe(result);
     new IntersectionObserver(([e]) => { formSeen = e.isIntersecting; set(); }, { rootMargin: '0px 0px -30% 0px' }).observe(form);
   }
-  let year = 0;
+  let year = 0, say;
 
   function update() {
     const p = val('pessoas'), h = val('horas'), c = val('custo'), a = val('auto') / 100, w = val('semanas');
@@ -81,6 +84,8 @@
     const month = year / 12;
     $('r-ano').textContent = eur.format(year);
     $('peek-v').textContent = eur.format(year);
+    // só o total anual é anunciado, e só quando os valores param de mexer
+    clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `Custo por ano: ${eur.format(year)}`; }, 700);
     for (const f of fields) fill($(f + '-r'));
     $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
     $('r-horas').textContent = num.format(hours) + ' h';
@@ -111,6 +116,10 @@
     $('r-tick').textContent = eurC.format(year * (now - start) / (end - start));
   }
   update(); tick();
-  setInterval(tick, calm ? 1000 : 250);
+  // o contador só corre enquanto está à vista
+  let timer = null;
+  const run = on => { clearInterval(timer); timer = on ? setInterval(tick, calm ? 1000 : 250) : null; };
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => run(e.isIntersecting)).observe($('r-tick'));
+  else run(true);
   addEventListener('resize', update);
 })();

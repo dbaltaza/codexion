@@ -350,13 +350,27 @@
     ];
   });
 
+  // botão para parar as animações (WCAG 2.2.2); a escolha fica guardada
+  let paused = false;
+  try { paused = localStorage.getItem('graca-motion') === 'off'; } catch {}
+  const toggle = document.getElementById('motion-toggle');
+  if (toggle && !calm) {
+    const label = () => { toggle.setAttribute('aria-pressed', String(paused)); toggle.textContent = paused ? 'Retomar animação' : 'Pausar animação'; };
+    toggle.hidden = false; label();
+    toggle.addEventListener('click', () => {
+      paused = !paused; label();
+      try { localStorage.setItem('graca-motion', paused ? 'off' : 'on'); } catch {}
+      if (!paused) loop();
+    });
+  }
+
   let running = false, last = 0;
   function loop() {
-    if (calm || running) return;
+    if (calm || paused || running) return;
     running = true;
     requestAnimationFrame(function frame(t) {
       const live = items.filter(a => a.visible && a.lum);
-      if (!live.length || document.hidden) { running = false; return; }
+      if (!live.length || document.hidden || paused) { running = false; return; }
       if (t - last > 50) { last = t; live.forEach(a => a.tick(t)); }
       requestAnimationFrame(frame);
     });

@@ -48,7 +48,7 @@ const meta = await page.evaluate(() => ({
   anchors: [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href'))
     .filter(h => h.length > 1 && !document.getElementById(h.slice(1))),
   imgDims: [...document.images].filter(i => !i.getAttribute('width') || !i.getAttribute('height')).length,
-  imgAlt: [...document.images].filter(i => !i.alt).length,
+  imgAlt: [...document.images].filter(i => !i.hasAttribute('alt') || (!i.alt && !i.closest('.footer__mark'))).length,
   pending: !!document.querySelector('.contact-pending'),
   contactLinks: [...document.querySelectorAll('a')].filter(a => a.textContent.includes('Contacto') || a.textContent.includes('Vamos conversar')).map(a => a.getAttribute('href')),
 }));
