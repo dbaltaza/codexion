@@ -14,7 +14,7 @@ const slot = '<!-- @contact-email: preenchido no build a partir de site.config.j
 
 const block = valid
   ? `<a class="contact-line" href="mailto:${email.trim()}"><span class="contact-line__k">Email</span><span class="contact-line__v">${email.trim()} <span class="contact-line__arrow" aria-hidden="true">↗</span></span></a>`
-  : `<p class="contact-line contact-pending"><span class="contact-line__k">Email</span><span class="contact-line__v">Disponível em breve</span></p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
+  : `<p class="contact-pending">O email direto fica disponível em breve. Até lá, a calculadora dá-lhe os números para a conversa.</p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });

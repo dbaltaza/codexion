@@ -15,21 +15,54 @@
     if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = saved[k];
   } catch {}
 
+  // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
+  const last = {};
+  const val = id => {
+    const el = $(id), v = parseFloat(String(el.value).replace(',', '.'));
+    if (!Number.isFinite(v)) return last[id] ?? +el.defaultValue;
+    return (last[id] = Math.min(+el.max, Math.max(+el.min, v)));
+  };
+  // ao sair do campo, corrige o número e diz porquê
+  const fix = id => {
+    const el = $(id), raw = parseFloat(String(el.value).replace(',', '.')), ok = val(id);
+    const note = el.closest('.field').querySelector('.field__error');
+    const out = !Number.isFinite(raw) || raw !== ok;
+    el.value = ok;
+    const r = $(id + '-r'); if (r) r.value = ok;
+    note.textContent = out ? `Use um valor entre ${num.format(+el.min)} e ${num.format(+el.max)}. Ficou ${num.format(ok)}.` : '';
+    update();
+  };
+  for (const id of [...fields, 'semanas']) {
+    const note = document.createElement('p');
+    note.className = 'field__error'; note.setAttribute('aria-live', 'polite');
+    $(id).closest('.field__row').after(note);
+    $(id).addEventListener('change', () => fix(id));
+  }
+
   // cada slider e o seu campo numérico andam juntos
   for (const f of fields) {
     const n = $(f), r = $(f + '-r');
     r.value = n.value;
-    r.addEventListener('input', () => { n.value = r.value; update(); });
-    n.addEventListener('input', () => { r.value = n.value; update(); });
+    r.addEventListener('input', () => { n.value = r.value; n.closest('.field').querySelector('.field__error').textContent = ''; update(); });
+    n.addEventListener('input', () => { if (n.value !== '') r.value = val(f); update(); });
   }
   $('semanas').addEventListener('input', update);
   $('calc').addEventListener('submit', e => e.preventDefault());
 
-  const val = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : 0; };
+  // repor os valores de origem
+  $('reset').addEventListener('click', () => {
+    for (const id of [...fields, 'semanas']) {
+      const el = $(id); el.value = el.defaultValue; delete last[id];
+      const r = $(id + '-r'); if (r) r.value = el.defaultValue;
+      el.closest('.field').querySelector('.field__error').textContent = '';
+    }
+    try { localStorage.removeItem(KEY); } catch {}
+    update();
+  });
   let year = 0;
 
   function update() {
-    const p = val('pessoas'), h = val('horas'), c = val('custo'), a = Math.min(100, val('auto')) / 100, w = Math.min(52, val('semanas') || 45);
+    const p = val('pessoas'), h = val('horas'), c = val('custo'), a = val('auto') / 100, w = val('semanas');
     const hours = p * h * a * w;
     year = hours * c;
     const month = year / 12;
@@ -39,7 +72,7 @@
     const fte = hours / 1800;
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? ' pessoa a tempo inteiro' : ' pessoas a tempo inteiro') : 'menos de 0,1 pessoas';
     bars(month);
-    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...fields, 'semanas'].map(k => [k, $(k).value])))); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...fields, 'semanas'].map(k => [k, val(k)])))); } catch {}
   }
 
   // barras em ASCII do custo acumulado

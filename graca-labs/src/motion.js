@@ -49,6 +49,7 @@
       this.el = el;
       this.out = el.querySelector('.ascii__out');
       this.mouse = { x: -1, y: -1, k: 0, target: 0 };
+      this.shimmer = .07;
       this.visible = false;
     }
 
@@ -83,7 +84,9 @@
           const i = y * cols + x;
           let v = lum[i];
           if (v < .035 || (this.hole && this.hole[i])) { s += ' '; continue; }
-          v += Math.sin(t * .0016 + noise[i] * 40) * .07;        // cintilar
+          // nos mapas a terra é um pontilhado esparso, para a costa e as ruas sobressaírem
+          if (this.sparse && v < .1) { s += noise[i] < .3 ? '.' : ' '; continue; }
+          v += Math.sin(t * .0016 + noise[i] * 40) * this.shimmer;  // cintilar
           if (mouse.k > .01) {                                      // o cursor acende
             const dx = (x - mouse.x) * CELL, dy = y - mouse.y;
             v += mouse.k * .35 * Math.exp(-(dx * dx + dy * dy) / 90);
@@ -246,6 +249,7 @@
     constructor(el) {
       super(el);
       this.mark = el.querySelector('.ascii__mark');
+      this.sparse = true; this.shimmer = .03;
       const nums = s => s.split(',').map(Number);
       this.from = nums(el.dataset.from); this.to = nums(el.dataset.to);
       this.pin = nums(el.dataset.mark); this.label = el.dataset.label;
@@ -282,8 +286,8 @@
           // escala de rua: só ruas e caminhos, a igreja cheia
           const poly = (list, fill) => { g.beginPath(); list.forEach(r => { trace(r); g.closePath(); }); g.fillStyle = fill; g.fill(); };
           const line = (list, color, width) => { g.beginPath(); list.forEach(trace); g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
-          line(this.geo.paths, 'rgb(110,110,110)', Math.max(2, w / 300));
-          line(this.geo.streets, 'rgb(235,235,235)', Math.max(3, w / 110));
+          line(this.geo.paths, 'rgb(60,60,60)', Math.max(2, w / 320));
+          line(this.geo.streets, 'rgb(140,140,140)', Math.max(3, w / 140));
           poly(this.geo.church, 'rgb(255,255,255)');
           line(this.geo.church, 'rgb(255,255,255)', Math.max(3, w / 120));
         } else {
