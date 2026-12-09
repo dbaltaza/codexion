@@ -284,6 +284,63 @@ p.statement { text-wrap: pretty; }
 .process h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
 .process p { margin-top: .5rem; font-size: 1rem; color: var(--muted); max-width: 32ch; }
 
+/* linha temporal: quando acontece cada passo, e uma régua por baixo */
+.process .process__when { margin: 0 0 .6rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .02em; color: var(--dim); }
+.process { position: relative; }
+.process li { padding-bottom: calc(clamp(2rem, 4vw, 3rem) + 4rem); }
+.process::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.5rem; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 1.4rem);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000);
+  mask-composite: intersect;
+}
+
+/* ---------- O que fica feito: título sobre um horizonte, duas listas ------- */
+.build { padding-block: clamp(4rem, 9vw, 7rem); }
+.build__panel {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 1.6rem);
+}
+.build__head { position: relative; z-index: 1; padding: clamp(4rem, 10vw, 8rem) var(--pad) 0; text-align: center; display: grid; justify-items: center; gap: 1rem; }
+.build__k { font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: .02em; color: var(--dim); }
+.build h2 { max-width: 24ch; font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
+.build__sub { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, .95rem + .25vw, 1.2rem); }
+/* o horizonte: um arco escuro com a luz por trás */
+.build__horizon { position: relative; height: clamp(4rem, 8vw, 6.5rem); margin-top: clamp(2rem, 5vw, 4rem); }
+.build__horizon::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 160%; aspect-ratio: 3.2 / 1; translate: -50% 0;
+  border-radius: 50%; background: var(--bg);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .28), 0 -18px 60px rgba(255, 255, 255, .09), 0 -60px 120px rgba(255, 255, 255, .05);
+}
+.build__cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); background: var(--bg); }
+.build__col { padding: clamp(1.75rem, 3.5vw, 3rem); }
+.build__col + .build__col { border-left: 1px solid var(--line); }
+.build__list { margin: 1.5rem 0 0; }
+.build__list div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.build__list div:first-child { border-top: 0; }
+.build__list dt { font-weight: 500; }
+.build__list dd { margin: 0; color: var(--muted); }
+
+.principles { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+.principles svg { color: var(--muted); }
+.principles h3 { margin-top: 1.5rem; font-size: 1.0625rem; font-weight: 500; }
+.principles p { margin-top: .4rem; color: var(--muted); font-size: .9375rem; max-width: 30ch; }
+
+@media (max-width: 59.99em) {
+  .build__cols { grid-template-columns: 1fr; }
+  .build__col + .build__col { border-left: 0; border-top: 1px solid var(--line); }
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 37.49em) {
+  .build__list div { grid-template-columns: 1fr; gap: .25rem; }
+  .principles { grid-template-columns: 1fr; }
+  .process li { padding-bottom: 2rem; }
+  .process li:last-child { padding-bottom: 5rem; }
+}
+
 /* ---------- Faixa da calculadora ---------------------------------------- */
 .cost__inner {
   padding: clamp(3.5rem, 7vw, 5.5rem) 0;
