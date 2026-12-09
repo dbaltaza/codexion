@@ -15,7 +15,7 @@
     reveal.forEach(el => io.observe(el));
   } else reveal.forEach(el => el.classList.add('is-in'));
 
-  // a largura de um carácter só se mede com a Geist Mono já carregada
+  // a largura de um carácter só se mede com a IBM Plex Mono já carregada
   const measure = () => {
     const probe = document.createElement('pre');
     probe.className = 'ascii__out';
@@ -25,7 +25,7 @@
     CELL = probe.getBoundingClientRect().width / 50 / 100 || 0.6;
     probe.remove();
   };
-  const fontsReady = (document.fonts ? document.fonts.load('100px "Geist Mono"') : Promise.resolve()).catch(() => {});
+  const fontsReady = (document.fonts ? document.fonts.load('100px "IBM Plex Mono"') : Promise.resolve()).catch(() => {});
 
   const cache = new Map();
   const once = (key, make) => cache.get(key) || cache.set(key, make()).get(key);

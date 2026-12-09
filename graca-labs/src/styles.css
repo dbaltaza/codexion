@@ -1,16 +1,29 @@
 /* ==========================================================================
    Graça Labs
-   Quase-preto, cinzentos neutros e Geist. A gravura da Graça vive como texto
+   Quase-preto, cinzentos neutros, Schibsted Grotesk e IBM Plex Mono. A gravura da Graça vive como texto
    em ASCII; as coordenadas do largo servem de régua à página.
    ========================================================================== */
 
+/* Schibsted Grotesk e IBM Plex Mono (OFL, Google Fonts), servidas daqui */
 @font-face {
-  font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900; font-display: swap;
+  font-family: "Schibsted Grotesk"; font-weight: 400 600; font-display: swap;
+  src: url("assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900; font-display: swap;
+  font-family: "Schibsted Grotesk"; font-weight: 400 600; font-display: swap;
+  src: url("assets/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
@@ -19,13 +32,13 @@
   --ink: #f5f5f4;
   --ink-2: #e7e7e5;
   --muted: #a3a3a3;
-  --dim: #7c7c7c;
+  --dim: #878787;
   --faint: #525252;
   --accent: #d6d3cc;
   --line: rgba(255, 255, 255, 0.09);
 
-  --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --frame: 90rem;                                  /* ~1440 px */
   --pad: clamp(1.25rem, 4.5vw, 4.5rem);
 
@@ -45,6 +58,8 @@ p { text-wrap: pretty; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 ::selection { background: var(--accent); color: var(--bg); }
+html { scrollbar-color: var(--faint) var(--bg); caret-color: var(--ink); accent-color: var(--ink); }
+a { text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 .skip-link {
@@ -168,7 +183,6 @@ h2.label { font-weight: 400; }
 }
 .studio__intro { padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 4.5rem); }
 .statement {
-  margin-top: 1.25rem;
   max-width: 46rem;
   font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   font-weight: 500; line-height: 1.3; letter-spacing: -0.02em;
@@ -223,7 +237,6 @@ h2.label { font-weight: 400; }
   gap: 2rem 4rem; align-items: end;
 }
 .cost h2 {
-  margin-top: 1.25rem;
   font-size: clamp(1.75rem, 1.1rem + 2vw, 2.5rem);
   font-weight: 500; letter-spacing: -0.03em; line-height: 1.08;
 }
@@ -237,10 +250,8 @@ h2.label { font-weight: 400; }
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 2rem);
   align-items: end;
 }
-.contact .label { grid-column: 1 / -1; }
 .contact h2 {
   grid-column: 1 / span 7;
-  margin-top: 1.5rem;
   font-size: clamp(3rem, 1rem + 8vw, 9rem);
   font-weight: 600; letter-spacing: -0.045em; line-height: .94;
 }
@@ -254,7 +265,7 @@ h2.label { font-weight: 400; }
 }
 .contact-pending code { font-family: var(--mono); font-size: .8125rem; }
 /* contacto da calculadora: só texto, mais pequeno */
-.contact__inner:not(:has(.label)) h2 { font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 1.02; }
+.contact__inner--small h2 { font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 1.02; }
 
 /* ---------- Rodapé -------------------------------------------------------- */
 .site-footer {
@@ -317,7 +328,7 @@ h2.label { font-weight: 400; }
 
 .calc-head { padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 3.5rem); }
 .calc-head h1 {
-  margin-top: 1.25rem; max-width: 18em;
+  max-width: 18em;
   font-size: clamp(2rem, 1.1rem + 3vw, 3.25rem);
   font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance;
 }
@@ -365,10 +376,13 @@ h2.label { font-weight: 400; }
 }
 .field--more summary::-webkit-details-marker { display: none; }
 .field--more summary::before {
-  content: "+"; display: grid; place-items: center; width: 1.25rem; height: 1.25rem;
-  border: 1px solid var(--faint); border-radius: 2px; font-family: var(--mono); font-size: .8125rem; line-height: 1;
+  content: ""; flex: none; width: 1.25rem; height: 1.25rem;
+  border: 1px solid var(--faint); border-radius: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 9px no-repeat;
 }
-.field--more[open] summary::before { content: "−"; }
+.field--more[open] summary::before { background: linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat; }
 .field--more summary:hover { color: var(--ink); }
 .field--more[open] summary { margin-bottom: 1rem; }
 .field--more label { margin-top: .25rem; }
@@ -399,7 +413,7 @@ h2.label { font-weight: 400; }
 .wait, .method { position: relative; }
 .wait__inner { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .wait h2 {
-  margin-top: 1.25rem; max-width: 22em;
+  max-width: 22em;
   font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
   font-weight: 500; letter-spacing: -0.03em; line-height: 1.12;
 }

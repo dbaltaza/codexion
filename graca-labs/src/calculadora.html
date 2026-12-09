@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quanto custa não automatizar · Graça Labs</title>
-  <meta name="claude:search" content="Calculadora em português que estima quanto dinheiro uma equipa perde por ano em tarefas repetitivas que podiam ser automatizadas com IA. Ajusta-se o número de pessoas, as horas por semana, o custo por hora e a parte automatizável, e vê-se o total anual, mensal, o acumulado do ano a contar em tempo real e o custo de adiar. Tema quase-preto neutro, tipografia Geist, com barras em ASCII.">
+  <meta name="claude:search" content="Calculadora em português que estima quanto dinheiro uma equipa perde por ano em tarefas repetitivas que podiam ser automatizadas com IA. Ajusta-se o número de pessoas, as horas por semana, o custo por hora e a parte automatizável, e vê-se o total anual, mensal, o acumulado do ano a contar em tempo real e o custo de adiar. Tema quase-preto neutro, tipografia Schibsted Grotesk, com barras em ASCII.">
   <meta name="description" content="Estime quanto a sua equipa gasta por ano em tarefas repetitivas que podiam ser automáticas, e quanto custa adiar.">
   <meta name="theme-color" content="#0a0b0b">
   <meta name="color-scheme" content="dark">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="calc.js" defer></script>
 </head>
@@ -33,7 +33,6 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <p class="label">Calculadora</p>
       <h1 id="calc-title">Quanto está a perder por não automatizar?</h1>
       <p class="lede">Some as horas que a equipa passa em tarefas repetitivas (copiar dados, preencher, validar, reencaminhar) e veja quanto isso custa por ano.</p>
     </section>
@@ -98,7 +97,6 @@
 
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">
-        <p class="label">O custo de esperar</p>
         <h2 id="wait-title">Cada mês sem automatizar soma <span id="r-mes2">—</span>.</h2>
         <pre class="bars" id="bars" aria-hidden="true"></pre>
         <table class="wait__table">
@@ -120,7 +118,7 @@
     </section>
 
     <section class="frame contact">
-      <div class="contact__inner">
+      <div class="contact__inner contact__inner--small">
         <h2>Quer ver isto com números reais?</h2>
         <p class="contact__text">Olhamos para os processos da sua equipa e dizemos-lhe onde a automação paga.</p>
         <a class="button" href="index.html#contacto">Vamos conversar <span aria-hidden="true">↗</span></a>

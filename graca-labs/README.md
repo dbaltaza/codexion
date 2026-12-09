@@ -70,7 +70,7 @@ Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado
 
 Paleta (em `src/styles.css`): fundo `#0a0b0b`, texto `#f5f5f4`, cinzentos `#a3a3a3`, `#7c7c7c` e `#525252`,
 filetes `rgba(255,255,255,.09)`. Motivos próprios: as coordenadas da Graça no cabeçalho e rodapé, e as
-escalas cartográficas (1 : 5 000 000 → 1 : 5 000) por cima de cada mapa. Tipografia: Geist e Geist Mono (OFL, ficheiros em `assets/fonts/`, servidas localmente, sem pedidos externos). No hero, a gravura revela-se ao carregar, as árvores balançam, uma faixa de luz passa e as torres soltam ondas de 5 em 5 s; o cursor acende e baralha os caracteres e a gravura acompanha o rato e o scroll.
+escalas cartográficas (1 : 5 000 000 → 1 : 5 000) por cima de cada mapa. Tipografia: Schibsted Grotesk e IBM Plex Mono (OFL, Google Fonts; ficheiros em `assets/fonts/`, servidas localmente, sem pedidos externos). No hero, a gravura revela-se ao carregar, as árvores balançam, uma faixa de luz passa e as torres soltam ondas de 5 em 5 s; o cursor acende e baralha os caracteres e a gravura acompanha o rato e o scroll.
 
 Os scripts de verificação servem `dist/` por HTTP local, porque o canvas não pode ler a imagem em `file://`.
 Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em vez do ASCII: usar `npm run preview`.
