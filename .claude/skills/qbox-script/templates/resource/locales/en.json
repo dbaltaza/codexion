@@ -1,0 +1,9 @@
+{
+    "target_open": "Open shop",
+    "load_failed": "Could not load the shop.",
+    "purchased": "Bought %s.",
+    "purchase_failed": "Purchase failed.",
+    "player_not_found": "Player not found.",
+    "cmd_admin": "Admin command",
+    "cmd_target": "Player ID"
+}

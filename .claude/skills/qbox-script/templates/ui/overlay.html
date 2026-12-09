@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+}
+
+#hud {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px);
+    width: 22vw;
+    min-width: 240px;
+    max-width: 420px;
+    opacity: 0;
+    transition: opacity .25s ease, transform .25s ease;
+    /* Legivel por cima de qualquer ceu / parede clara. */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+#hud.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+
+#label {
+    color: #ffffff;
+    font-size: 15px;
+    letter-spacing: .2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 12px;
+}
+
+#pct {
+    color: #ffffff;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.track {
+    position: relative;
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.637);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+#fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #ffffffd7;
+    box-shadow: 0 0 8px rgba(255, 255, 255, .45);
+    transition: width .35s ease, background-color .35s ease, box-shadow .35s ease;
+}
+</style>
+</head>
+<body>
+    <div id="hud">
+        <div class="head">
+            <span id="label"></span>
+            <span id="pct">0%</span>
+        </div>
+        <div class="track">
+            <div id="fill"></div>
+        </div>
+    </div>
+
+<script>
+const root = document.getElementById('hud');
+const label = document.getElementById('label');
+const pct = document.getElementById('pct');
+const fill = document.getElementById('fill');
+
+window.addEventListener('message', (event) => {
+    const data = event.data;
+    // Um router de NUI pode entregar mensagens de outras apps: filtrar sempre.
+    if (!data || !data.action) return;
+
+    if (data.action === 'show') {
+        label.textContent = data.label ?? '';
+        pct.textContent = (data.pct ?? 0) + '%';
+        fill.style.width = (data.pct ?? 0) + '%';
+        if (data.color) {
+            fill.style.background = data.color;
+            fill.style.boxShadow = '0 0 8px ' + data.color + '80';
+        }
+        root.classList.add('visible');
+    } else if (data.action === 'hide') {
+        root.classList.remove('visible');
+    }
+});
+</script>
+</body>
+</html>

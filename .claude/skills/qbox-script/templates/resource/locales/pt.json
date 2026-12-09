@@ -1,0 +1,9 @@
+{
+    "target_open": "Abrir loja",
+    "load_failed": "Nao foi possivel carregar a loja.",
+    "purchased": "Compraste %s.",
+    "purchase_failed": "A compra falhou.",
+    "player_not_found": "Jogador nao encontrado.",
+    "cmd_admin": "Comando de admin",
+    "cmd_target": "ID do jogador"
+}
