@@ -14,7 +14,8 @@
     reveal.forEach(el => io.observe(el));
   } else reveal.forEach(el => el.classList.add('is-in'));
 
-  {
+  // a largura de um carácter só se mede com a Geist Mono já carregada
+  const measure = () => {
     const probe = document.createElement('pre');
     probe.className = 'ascii__out';
     probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px';
@@ -22,7 +23,8 @@
     document.body.appendChild(probe);
     CELL = probe.getBoundingClientRect().width / 50 / 100 || 0.6;
     probe.remove();
-  }
+  };
+  const fontsReady = (document.fonts ? document.fonts.load('100px "Geist Mono"') : Promise.resolve()).catch(() => {});
 
   const cache = new Map();
   const once = (key, make) => cache.get(key) || cache.set(key, make()).get(key);
@@ -108,6 +110,7 @@
       super(el);
       this.crop = (el.dataset.crop || '0,0,1,1').split(',').map(Number);
       this.hero = !el.classList.contains('ascii--detail');
+      this.rings = [];
       loadImage(el.dataset.src).then(img => { this.img = img; this.layout(); this.observe(); this.follow(); });
     }
     layout() {
@@ -123,18 +126,107 @@
         this.lum[i] = Math.min(1, Math.max(0, (this.lum[i] - .06) / .94) ** 0.62 * 1.1);
       const font = (this.hero ? box.width : box.width * 1.1) / (cols * CELL);
       this.out.style.fontSize = font.toFixed(2) + 'px';
-      this.draw(0);
+      if (this.hero) this.findTowers();
+      this.draw(calm || !this.hero ? 0 : -1);
     }
+
+    // os dois topos das torres: as células claras mais altas, afastadas entre si
+    findTowers() {
+      const { cols, rows, lum } = this, top = new Array(cols).fill(rows);
+      for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) if (lum[y * cols + x] > .3) { top[x] = y; break; }
+      const order = [...top.keys()].sort((a, b) => top[a] - top[b]);
+      const a = order[0], b = order.find(x => Math.abs(x - a) > cols * .08);
+      this.towers = [a, b].filter(x => x != null).map(x => ({ x, y: top[x] }));
+    }
+
+    onVisible() { if (this.hero && this.t0 == null) this.t0 = performance.now(); }
+
+    tick(t) {
+      this.mouse.k += (this.mouse.target - this.mouse.k) * .15;
+      if (!this.hero) return this.draw(t);
+      // sinos: de 5 em 5 s uma das torres solta uma onda pelo céu
+      const beat = Math.floor((t - this.t0 - 1800) / 5000);
+      if (beat >= 0 && beat !== this.beat && this.towers?.length) {
+        this.beat = beat;
+        const tw = this.towers[beat % this.towers.length];
+        this.rings.push({ ...tw, t0: t }, { ...tw, t0: t + 380 });
+      }
+      this.rings = this.rings.filter(r => t - r.t0 < 4200);
+      this.drawHero(t);
+    }
+
+    drawHero(t) {
+      const { cols, rows, lum, noise, mouse, rings } = this;
+      const n = RAMP.length - 1, age = t - this.t0;
+      const intro = Math.min(1, age / 2200);              // a gravura revela-se da esquerda, por baixo
+      const sweep = ((t / 9000) % 1) * 1.8 - .4;          // uma faixa de luz atravessa a gravura
+      let s = '';
+      for (let y = 0; y < rows; y++) {
+        // árvores (metade de baixo) balançam com o vento
+        const wind = y > rows * .42 ? Math.round(Math.sin(t * .0011 + y * .21) * 1.2 * ((y / rows) - .42) * 2.2) : 0;
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x;
+          const sx = Math.max(0, Math.min(cols - 1, x + wind));
+          let v = lum[y * cols + sx];
+          // ondas dos sinos
+          let ring = 0;
+          for (const r of rings) {
+            const a = (t - r.t0) / 1000; if (a < 0) continue;
+            const dx = (x - r.x) * CELL * 1.7, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy);
+            const off = Math.abs(d - a * 34);
+            if (off < 1.4) ring += (1 - off / 1.4) * Math.max(0, 1 - a / 4.2) * .55;
+          }
+          if (v < .035 && ring < .12) { s += ' '; continue; }
+          if (v < .035) { s += ring > .3 ? '-' : (ring > .2 ? ':' : '.'); continue; }
+          // revelação inicial: cada célula passa por caracteres soltos antes de assentar
+          if (intro < 1) {
+            const k = noise[i] * .35 + x / cols * .45 + (1 - y / rows) * .2;
+            if (intro < k * .85) { s += ' '; continue; }
+            if (intro < k * .85 + .14) { s += RAMP[1 + ((noise[i] * 997 + t * .05) | 0) % n]; continue; }
+          }
+          v += Math.sin(t * .0016 + noise[i] * 40) * .07;
+          const u = x / cols + y / rows * .35;
+          v += .22 * Math.exp(-(((u - sweep) / .05) ** 2));
+          v += ring;
+          if (mouse.k > .01) {
+            const dx = (x - mouse.x) * CELL, dy = y - mouse.y, d2 = dx * dx + dy * dy;
+            v += mouse.k * .4 * Math.exp(-d2 / 110);
+            // perto do cursor os caracteres baralham-se
+            if (d2 < 30 && noise[(i + ((t / 90) | 0)) % noise.length] > .6) { s += RAMP[1 + ((noise[i] * 131 + t * .02) | 0) % n]; continue; }
+          }
+          s += RAMP[Math.max(1, Math.min(n, Math.round(v * n)))];
+        }
+        s += '\n';
+      }
+      this.out.textContent = s;
+    }
+
+    draw(t) {
+      if (t < 0) { this.out.textContent = ''; return; }   // à espera da revelação
+      super.draw(t);
+    }
+
     follow() {
-      if (!this.hero) return;
+      if (!this.hero || calm) return;
       const area = this.el.closest('section');
+      let px = 0, py = 0, tx = 0, ty = 0, raf = 0;
+      const move = () => {
+        px += (tx - px) * .08; py += (ty - py) * .08;
+        const scroll = Math.min(innerHeight, scrollY) * .12;
+        this.out.style.transform = `translate3d(${px.toFixed(2)}px, ${(py + scroll).toFixed(2)}px, 0)`;
+        raf = Math.abs(tx - px) + Math.abs(ty - py) > .1 ? requestAnimationFrame(move) : 0;
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(move); };
       area.addEventListener('pointermove', e => {
         const r = this.out.getBoundingClientRect();
         this.mouse.x = (e.clientX - r.left) / r.width * this.cols;
         this.mouse.y = (e.clientY - r.top) / r.height * this.rows;
         this.mouse.target = 1;
+        tx = (e.clientX / innerWidth - .5) * -18; ty = (e.clientY / innerHeight - .5) * -10;
+        kick();
       });
-      area.addEventListener('pointerleave', () => { this.mouse.target = 0; });
+      area.addEventListener('pointerleave', () => { this.mouse.target = 0; tx = ty = 0; kick(); });
+      addEventListener('scroll', kick, { passive: true });
     }
   }
 
@@ -242,10 +334,14 @@
   }
 
 
-  const items = [
-    ...[...document.querySelectorAll('[data-ascii]')].map(el => new Engraving(el)),
-    ...[...document.querySelectorAll('[data-ascii-map]')].map(el => new AsciiMap(el)),
-  ];
+  let items = [];
+  fontsReady.then(() => {
+    measure();
+    items = [
+      ...[...document.querySelectorAll('[data-ascii]')].map(el => new Engraving(el)),
+      ...[...document.querySelectorAll('[data-ascii-map]')].map(el => new AsciiMap(el)),
+    ];
+  });
 
   let running = false, last = 0;
   function loop() {

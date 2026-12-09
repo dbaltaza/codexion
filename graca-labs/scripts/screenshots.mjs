@@ -17,7 +17,7 @@ if (process.argv.includes('--frames')) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url);
   let t = 0;
-  for (const ms of [150, 500, 900, 1300, 1800, 3200]) {
+  for (const ms of [300, 900, 1500, 2400, 4200, 7400]) {
     await page.waitForTimeout(ms - t); t = ms;
     await page.screenshot({ path: join(out, `entrada-${String(ms).padStart(4, '0')}ms.png`) });
   }
