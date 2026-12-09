@@ -13,6 +13,7 @@ const problems = [];
 
 for (const pageName of ['', 'calculadora.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
   await page.goto(url + pageName);
   await page.waitForLoadState('load');
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); await page.waitForTimeout(300);
@@ -40,7 +41,8 @@ for (const pageName of ['', 'calculadora.html']) for (const width of [360, 390, 
 }
 
 const page = await browser.newPage();
-await page.goto(url);
+await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
+  await page.goto(url);
 const meta = await page.evaluate(() => ({
   lang: document.documentElement.lang,
   title: document.title,

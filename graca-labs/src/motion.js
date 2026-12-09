@@ -6,6 +6,33 @@
   let CELL = 0.6;
   const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos                         // largura/altura de um carácter; medido abaixo
 
+  // ---- entrada suave -------------------------------------------------------
+  // fica até as letras e as imagens estarem prontas (no mínimo 0,9 s, no máximo 2,6 s)
+  const root = document.documentElement;
+  const ready = new Promise(resolve => {
+    if (!root.classList.contains('is-loading')) return resolve();
+    const loader = document.querySelector('.loader'), fill = loader?.querySelector('.loader__fill');
+    const set = p => fill?.style.setProperty('--p', p);
+    requestAnimationFrame(() => set(.35));
+    const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    fonts.then(() => set(.7));
+    const done = () => {
+      set(1);
+      setTimeout(() => {
+        loader.classList.add('is-leaving');
+        root.classList.remove('is-loading');
+        try { sessionStorage.setItem('graca-aberto', '1'); } catch {}
+        resolve();
+        setTimeout(() => loader.remove(), 800);
+      }, 350);
+    };
+    Promise.race([
+      Promise.all([loaded, fonts, new Promise(r => setTimeout(r, 900))]),
+      new Promise(r => setTimeout(r, 2600)),
+    ]).then(done);
+  });
+
   // ---- revelações ---------------------------------------------------------
   const reveal = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
@@ -155,7 +182,7 @@
       this.towers = [a, b].filter(x => x != null).map(x => ({ x, y: top[x], max: Math.max(6, reach(x, top[x]) - 1.5) }));
     }
 
-    onVisible() { if (this.hero && this.t0 == null) this.t0 = performance.now(); }
+    onVisible() { if (this.hero && this.t0 == null) { this.t0 = Infinity; ready.then(() => { this.t0 = performance.now(); }); } }
 
     tick(t) {
       this.mouse.k += (this.mouse.target - this.mouse.k) * .15;
@@ -174,7 +201,7 @@
     drawHero(t) {
       const { cols, rows, lum, noise, mouse, rings } = this;
       const n = RAMP.length - 1, age = t - this.t0;
-      const intro = Math.min(1, age / 2200);              // a gravura revela-se da esquerda, por baixo
+      const intro = Math.max(0, Math.min(1, age / 2200));              // a gravura revela-se da esquerda, por baixo
       const sweep = ((t / 9000) % 1) * 1.8 - .4;          // uma faixa de luz atravessa a gravura
       let s = '';
       for (let y = 0; y < rows; y++) {

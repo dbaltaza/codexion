@@ -8,7 +8,10 @@
   <meta name="description" content="A Graça Labs é um estúdio de automação com IA em Lisboa. Automatizamos processos e workflows para equipas que querem a automação a correr, não só um protótipo.">
   <meta name="theme-color" content="#0a0b0b">
   <meta name="color-scheme" content="dark">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
+    (d => { d.classList.add('js'); try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+  </script>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,6 +19,13 @@
   <script src="motion.js" defer></script>
 </head>
 <body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__in">
+      <p class="loader__mark">Graça Labs</p>
+      <span class="loader__line"><span class="loader__fill"></span></span>
+      <p class="loader__coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </div>
   <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
 
   <header class="site-header">

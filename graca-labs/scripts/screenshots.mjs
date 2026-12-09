@@ -15,6 +15,7 @@ const browser = await chromium.launch();
 
 if (process.argv.includes('--frames')) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
   await page.goto(url);
   let t = 0;
   for (const ms of [300, 900, 1500, 2400, 4200, 7400]) {
@@ -26,6 +27,7 @@ if (process.argv.includes('--frames')) {
 
 for (const [w, h] of [[1440, 900], [390, 844]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+  await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
   await page.goto(url); await page.waitForLoadState('load');
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
   await page.waitForTimeout(3200);                       // fim da sequência de entrada

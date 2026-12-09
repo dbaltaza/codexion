@@ -117,10 +117,8 @@ h2.label { font-weight: 400; }
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
   height: 5rem;
 }
-.site-header__inner::after {
-  content: ""; position: absolute; bottom: 0; left: var(--pad); right: var(--pad);
-  height: 1px; background: var(--line);
-}
+/* a linha do topo vai de ponta a ponta do ecrã */
+.site-header { border-bottom: 1px solid rgba(255, 255, 255, .12); }
 .brand { justify-self: start; padding-block: .6rem; margin-block: -.6rem; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.02em; }
 .site-header .coords { justify-self: center; }
 .site-header nav { justify-self: end; }
@@ -450,6 +448,33 @@ a.contact-line .contact-line__v { transition: color .2s; }
   .js .process li[data-reveal]:nth-child(3) { transition-delay: .16s; }
   .js [data-reveal].is-in { opacity: 1; translate: none; }
 }
+/* ---------- Entrada suave: só na primeira abertura da sessão ------------- */
+.loader { display: none; }
+.is-loading .loader, .loader.is-leaving {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--bg);
+}
+.loader__in { display: grid; justify-items: center; gap: 1rem; }
+.loader__mark {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.035em;
+  opacity: 0; filter: blur(6px); animation: focus-in .9s var(--ease-out) .1s forwards;
+}
+.loader__line { position: relative; width: 9rem; height: 1px; background: var(--line); overflow: hidden; }
+.loader__fill {
+  position: absolute; inset: 0; background: var(--ink);
+  transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .5s var(--ease-out);
+}
+.loader__coords {
+  font-family: var(--mono); font-size: .6875rem; color: var(--dim); letter-spacing: .02em;
+  opacity: 0; animation: fade .8s ease-out .35s forwards;
+}
+.loader.is-leaving { opacity: 0; transition: opacity .7s var(--ease-out); pointer-events: none; }
+.loader.is-leaving .loader__in { translate: 0 -.5rem; filter: blur(4px); transition: translate .7s var(--ease-out), filter .7s var(--ease-out); }
+/* o hero só começa a entrar quando o ecrã de entrada sai */
+.is-loading .hero__text > *, .is-loading .hero h1 span, .is-loading .hero__art { animation-play-state: paused; }
+.is-loading body { overflow: hidden; }
+
 @keyframes focus-in { to { opacity: 1; filter: none; translate: none; } }
 @keyframes fade { to { opacity: 1; } }
 
