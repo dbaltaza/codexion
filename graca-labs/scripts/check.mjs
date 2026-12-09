@@ -11,9 +11,9 @@ const { chromium } = loadPlaywright();
 const browser = await chromium.launch();
 const problems = [];
 
-for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+for (const pageName of ['', 'calculadora.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
-  await page.goto(url);
+  await page.goto(url + pageName);
   await page.waitForLoadState('load');
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); await page.waitForTimeout(300);
   await page.emulateMedia({ reducedMotion: 'reduce' });   // medir o estado final, sem animação
@@ -29,12 +29,12 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
         out.push(`fora do ecrã: <${el.tagName.toLowerCase()}> ${el.textContent.trim().slice(0, 40)}`);
     }
     const img = document.querySelector('.ascii__fallback');
-    if (!img.complete || !img.naturalWidth) out.push('gravura não carregou');
+    if (img && (!img.complete || !img.naturalWidth)) out.push('gravura não carregou');
     const h1 = document.querySelector('h1');
     const lines = Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight));
     return { out, h1Lines: lines };
   });
-  r.out.forEach(p => problems.push(`[${width}px] ${p}`));
+  r.out.forEach(p => problems.push(`[${pageName || 'index'} ${width}px] ${p}`));
   if (r.h1Lines > 3) problems.push(`[${width}px] o H1 ocupa ${r.h1Lines} linhas`);
   await page.close();
 }

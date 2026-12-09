@@ -217,9 +217,70 @@
     }
   }
 
+
+  // ---- workflow (Fig. 3): pedidos que entram, a IA lê, valida e regista ----
+  class AsciiFlow extends Ascii {
+    constructor(el) {
+      super(el);
+      this.mark = el.querySelector('.ascii__mark');
+      this.steps = [['entrada', 'email·pdf'], ['IA lê', 'extrai'], ['valida', 'regras'], ['regista', 'ERP']];
+      this.docs = ['fatura_0412.pdf', 'encomenda_88.eml', 'contrato_v3.pdf', 'pedido_1931.eml', 'recibo_207.pdf'];
+      this.lum = true;                              // para o ciclo de animação a considerar
+      this.layout(); this.observe();
+    }
+    layout() {
+      const box = this.el.getBoundingClientRect();
+      this.cols = box.width < 300 ? 52 : 60;
+      this.font = box.width / (this.cols * CELL);
+      this.rows = Math.max(9, Math.floor(box.height / this.font));
+      this.out.style.fontSize = this.mark.style.fontSize = this.font.toFixed(2) + 'px';
+      const gap = 3, n = this.steps.length;
+      this.bw = Math.floor((this.cols - gap * (n - 1)) / n);
+      this.gap = this.cols - this.bw * n - gap * (n - 1) >= 0 ? gap + Math.floor((this.cols - this.bw * n - gap * (n - 1)) / (n - 1)) : gap;
+      this.y0 = Math.floor(this.rows / 2) - 2;
+      this.tick(calm ? 2600 : 0);
+    }
+    grid() { return Array.from({ length: this.rows }, () => Array(this.cols).fill(' ')); }
+    tick(t) {
+      const { cols, rows, bw, gap, y0, steps } = this;
+      const base = this.grid(), top = this.grid();
+      const put = (g, x, y, c) => { if (x >= 0 && x < cols && y >= 0 && y < rows) g[y][x] = c; };
+      const text = (g, x, y, str) => [...str].forEach((c, i) => put(g, x + i, y, c));
+      const cycle = 5200, phase = (t % cycle) / cycle;           // um documento por ciclo
+      const stage = Math.min(steps.length - 1, Math.floor(phase * steps.length * 1.15));
+      const xs = steps.map((_, i) => i * (bw + gap));
+      steps.forEach(([name, sub], i) => {
+        const g = i === stage ? top : base, x = xs[i];
+        text(g, x, y0, '┌' + '─'.repeat(bw - 2) + '┐');
+        text(g, x, y0 + 1, '│' + name.padStart(Math.floor((bw - 2 + name.length) / 2)).padEnd(bw - 2) + '│');
+        text(g, x, y0 + 2, '└' + '─'.repeat(bw - 2) + '┘');
+        text(base, x + Math.max(0, Math.floor((bw - sub.length) / 2)), y0 + 4, sub);
+        if (i < steps.length - 1) {
+          for (let k = 0; k < gap - 1; k++) put(base, x + bw + k, y0 + 1, '─');
+          put(base, x + bw + gap - 1, y0 + 1, '▸');
+        }
+      });
+      // o pacote corre pela ligação entre a etapa atual e a seguinte
+      const local = (phase * steps.length * 1.15) % 1;
+      if (stage < steps.length - 1 && local > .55) {
+        const k = Math.floor((local - .55) / .45 * gap);
+        put(top, xs[stage] + bw + Math.min(gap - 1, k), y0 + 1, '■');
+      }
+      // ruído de fundo: fila de documentos à espera, à esquerda
+      for (let y = 1; y < y0 - 1; y++) for (let x = 0; x < cols; x++)
+        if (Math.sin(x * 12.9898 + y * 78.233 + Math.floor(t / 400)) > .985) put(base, x, y, '·');
+      const doc = this.docs[Math.floor(t / cycle) % this.docs.length];
+      const done = stage === steps.length - 1 ? '  ✓ registado' : '';
+      text(top, 0, Math.min(rows - 1, y0 + 6), '› ' + doc + done);
+      this.out.textContent = base.map(r => r.join('')).join('\n');
+      this.mark.textContent = top.map(r => r.join('')).join('\n');
+    }
+  }
+
   const items = [
     ...[...document.querySelectorAll('[data-ascii]')].map(el => new Engraving(el)),
     ...[...document.querySelectorAll('[data-ascii-map]')].map(el => new AsciiMap(el)),
+    ...[...document.querySelectorAll('[data-ascii-flow]')].map(el => new AsciiFlow(el)),
   ];
 
   let running = false, last = 0;
@@ -238,6 +299,6 @@
   let rt;
   addEventListener('resize', () => {
     clearTimeout(rt);
-    rt = setTimeout(() => items.forEach(a => (a.img || a.geo) && a.layout()), 150);
+    rt = setTimeout(() => items.forEach(a => (a.img || a.geo || a instanceof AsciiFlow) && a.layout()), 150);
   });
 })();

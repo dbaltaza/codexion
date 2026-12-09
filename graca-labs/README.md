@@ -23,6 +23,7 @@ que todas as âncoras têm destino, que os links se alcançam por teclado e que 
 | O quê | Onde |
 |---|---|
 | Textos, título da página, meta descrição | `src/index.html` |
+| Calculadora (textos e valores iniciais) | `src/calculadora.html`; fórmula em `src/calc.js` |
 | Cores, tipografia, grelha, curvas e durações de movimento | `src/styles.css` (variáveis no topo) |
 | Quando as animações arrancam | `src/motion.js` |
 | Email de contacto | `site.config.json` |
@@ -31,6 +32,18 @@ que todas as âncoras têm destino, que os links se alcançam por teclado e que 
 **Gravura.** Foi recortada do mockup (`reference/graca-labs-mockup-editorial.png`) com
 `scripts/extract-gravura.py`, porque não havia um ficheiro original isolado. Para trocar, basta
 substituir o WebP: o ASCII é gerado a partir dele. Funciona melhor com traço claro sobre fundo preto.
+
+## Calculadora
+
+`calculadora.html` estima o custo anual do trabalho repetitivo que podia ser automático:
+`pessoas × horas/semana × % automatizável × semanas/ano × custo/hora`. Mostra:
+- o custo por ano e por mês, as horas e o equivalente em pessoas a tempo inteiro (1 800 h);
+- o acumulado do ano até ao segundo atual;
+- o custo de adiar 3, 6, 12 e 24 meses, em barras ASCII.
+
+A fórmula e os limites estão explicados na própria página. Os últimos valores ficam guardados no
+browser de quem os usa (`localStorage`). Os valores iniciais (5 pessoas, 8 h, 22 €/h, 50 %, 45 semanas)
+são só ponto de partida e estão nos atributos `value` dos campos.
 
 ## Gravura em ASCII e movimento
 
@@ -44,8 +57,9 @@ Afinações em `src/motion.js`:
 - `cols`: densidade, 300 colunas no desktop e 150 no telemóvel.
 - `data-crop="x,y,largura,altura"` no HTML: que parte da gravura cada figura mostra (frações de 0 a 1).
 
+A Fig. 3 é um workflow em ASCII animado (entrada → IA lê → valida → regista).
 As Fig. 1 e 2 são mapas em ASCII que fazem zoom quando entram no ecrã: primeiro Portugal, com uma marca
-em Lisboa, e depois o estuário do Tejo, com a marca na Graça. A Fig. 3 é a igreja. A costa vem do
+em Lisboa, e depois o estuário do Tejo, com a marca na Graça. A costa vem do
 Natural Earth 1:10m (`assets/mapa-lisboa.json`, gerado por `scripts/extract-map.mjs`). No HTML,
 `data-from`/`data-to` são `longitude,latitude,largura em graus` do início e do fim do zoom, e
 `data-mark` é o ponto marcado.
