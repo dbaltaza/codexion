@@ -15,6 +15,7 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   await page.goto(url);
   await page.waitForLoadState('load');
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // medir o estado final, sem animação
   const r = await page.evaluate(() => {
     const out = [];
     const de = document.documentElement;
