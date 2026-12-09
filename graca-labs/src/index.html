@@ -36,7 +36,7 @@
         <ul class="nav">
           <li><a href="#estudio">Estúdio</a></li>
           <li><a href="calculadora.html">Calculadora</a></li>
-          <li><a href="contacto.html">Contacto</a></li>
+          <li><a class="nav__cta" href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
     </div>
@@ -69,47 +69,35 @@
         <p class="statement statement__rest">Provamos com um piloto que a IA o faz bem e pomos o workflow a correr no dia a&nbsp;dia. Começamos pelo processo inteiro e acabamos na tarefa que se automatiza.</p>
       </div>
 
-      <ol class="process">
-        <li data-reveal>
-          <figure class="process__fig">
-            <figcaption class="scale"><span>×1</span> Portugal, o processo inteiro</figcaption>
-            <div class="ascii ascii--detail ascii--map" data-ascii-map
-                 data-from="-5.2,40.3,30" data-to="-8.1,39.6,13"
-                 data-mark="-9.139,38.722" data-label="Lisboa" aria-hidden="true">
-              <pre class="ascii__out"></pre><pre class="ascii__mark"></pre>
-            </div>
-          </figure>
-          <p class="process__when">Antes do piloto</p>
-          <h3>Identificar</h3>
-          <p>Mapeamos os processos da equipa e encontramos onde se perdem horas em trabalho repetitivo.</p>
-        </li>
-        <li data-reveal>
-          <figure class="process__fig">
-            <figcaption class="scale"><span>×26</span> Lisboa, um workflow</figcaption>
-            <div class="ascii ascii--detail ascii--map" data-ascii-map
-                 data-from="-9.2,38.69,1.9" data-to="-9.14,38.712,0.5"
-                 data-mark="-9.1307,38.7163" data-label="Graça" aria-hidden="true">
-              <pre class="ascii__out"></pre><pre class="ascii__mark"></pre>
-            </div>
-          </figure>
-          <p class="process__when">2 a 4 semanas</p>
-          <h3>Testar</h3>
-          <p>Um piloto de 2 a 4 semanas num só workflow, com dados reais, para ver se resiste antes de investir mais.</p>
-        </li>
-        <li data-reveal>
-          <figure class="process__fig">
-            <figcaption class="scale"><span>×2&#8239;200</span> Largo da Graça, a tarefa</figcaption>
-            <div class="ascii ascii--detail ascii--map" data-ascii-map data-geo="assets/ruas-graca.json"
-                 data-from="-9.1310,38.7165,0.0098" data-to="-9.1310,38.7165,0.0058"
-                 data-mark="-9.13095,38.71639" data-pin="shape" data-label="Igreja da Graça" aria-hidden="true">
-              <pre class="ascii__out"></pre><pre class="ascii__mark"></pre>
-            </div>
-          </figure>
-          <p class="process__when">Depois, sem prazo</p>
-          <h3>Pôr a correr</h3>
-          <p>Ligamos a automação aos sistemas que já usa e deixamo&#8209;la a correr, com monitorização e quem a mantenha.</p>
-        </li>
-      </ol>
+      <div class="zoom" data-zoom>
+        <div class="zoom__stage" aria-hidden="true">
+          <div class="ascii ascii--map zoom__map">
+            <pre class="ascii__out"></pre><pre class="ascii__mark"></pre>
+          </div>
+          <div class="zoom__bar">
+            <span class="zoom__x">×1</span>
+            <span class="zoom__where">Portugal</span>
+            <span class="zoom__track"><span class="zoom__knob"></span></span>
+          </div>
+        </div>
+        <ol class="zoom__steps">
+          <li data-step="0">
+            <p class="zoom__when">Antes do piloto · o processo inteiro</p>
+            <h3>Identificar</h3>
+            <p>Mapeamos os processos da equipa e encontramos onde se perdem horas em trabalho repetitivo.</p>
+          </li>
+          <li data-step="1">
+            <p class="zoom__when">2 a 4 semanas · um workflow</p>
+            <h3>Testar</h3>
+            <p>Um piloto num só workflow, com dados reais, para ver se resiste antes de investir mais.</p>
+          </li>
+          <li data-step="2">
+            <p class="zoom__when">Depois, sem prazo · a tarefa</p>
+            <h3>Pôr a correr</h3>
+            <p>Ligamos a automação aos sistemas que já usa e deixamo&#8209;la a correr, com monitorização e quem a mantenha.</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section class="frame build" aria-labelledby="build-title">

@@ -368,12 +368,110 @@
   }
 
 
+  // ---- zoom contínuo com o scroll: de Portugal à igreja ---------------------
+  // um só mapa preso ao lado dos passos; o scroll decide a escala
+  class ZoomMap extends Ascii {
+    constructor(root) {
+      const el = root.querySelector('.zoom__map');
+      super(el);
+      this.root = root;
+      this.mark = el.querySelector('.ascii__mark');
+      this.sparse = true; this.shimmer = .03;
+      this.p = 1;                                   // a marca e o nome mostram-se sempre
+      this.s = 0;                                   // progresso do scroll, 0 a 1
+      this.xEl = root.querySelector('.zoom__x');
+      this.whereEl = root.querySelector('.zoom__where');
+      this.knob = root.querySelector('.zoom__knob');
+      this.steps = [...root.querySelectorAll('[data-step]')];
+      const fmt = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+      this.fmt = n => fmt.format(n).replace(/\s/g, '\u202f');
+      Promise.all([loadJSON('assets/mapa-lisboa.json'), loadJSON('assets/ruas-graca.json')]).then(([land, streets]) => {
+        this.geo = unpack(land); this.streets = unpack(streets);
+        this.layout(); this.observe(); this.scroll();
+        addEventListener('scroll', () => this.queue(), { passive: true });
+      });
+    }
+    queue() { if (!this.q) this.q = requestAnimationFrame(() => { this.q = 0; this.scroll(); }); }
+
+    scroll() {
+      // o mapa acompanha os passos: 0 quando o primeiro está no meio da zona livre, 1 quando é o último
+      const stage = this.el.parentElement.getBoundingClientRect();
+      const narrow = matchMedia('(max-width: 59.99em)').matches;
+      const mid = narrow ? (Math.max(0, stage.bottom) + innerHeight) / 2 : innerHeight / 2;
+      const c = this.steps.map(li => { const b = li.getBoundingClientRect(); return b.top + b.height / 2; });
+      let s = (mid - c[0]) / (c[c.length - 1] - c[0]);
+      s = Math.min(1, Math.max(0, s));
+      let active = 0, best = Infinity;
+      c.forEach((y, i) => { const d = Math.abs(y - mid); if (d < best) { best = d; active = i; } });
+      this.steps.forEach((li, i) => li.classList.toggle('is-active', i === active));
+      if (calm) s = active / (this.steps.length - 1);   // sem movimento contínuo: salta de escala em escala
+      this.s = s;
+      this.render(performance.now());
+    }
+
+    view() {
+      // as pontas ficam paradas um pouco; pelo meio, a escala desce em logaritmo por três paragens
+      const q = Math.min(1, Math.max(0, (this.s - .04) / .92));
+      const keys = [[0, Math.log(13)], [.5, Math.log(.5)], [1, Math.log(.0052)]];
+      const [a, b] = q < .5 ? [keys[0], keys[1]] : [keys[1], keys[2]];
+      const span = Math.exp(a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0]));
+      // o centro aproxima-se da Graça na mesma proporção da escala, como um zoom para um ponto
+      const G = [-9.1310, 38.7165], C = [-8.1, 39.6], k = span / 13;
+      return [G[0] + (C[0] - G[0]) * k, G[1] + (C[1] - G[1]) * k, span];
+    }
+
+    render(t) {
+      if (!this.geo || !this.cols) return;
+      const [lon, lat, span] = this.view();
+      const cos = Math.cos(lat * Math.PI / 180);
+      const street = Math.min(1, Math.max(0, (.08 - span) / .05));
+      // marca, nome e legenda mudam com a escala
+      if (span > 1.5) { this.pin = [-9.139, 38.722]; this.label = 'Lisboa'; this.el.dataset.pin = ''; }
+      else if (span > .03) { this.pin = [-9.1307, 38.7163]; this.label = 'Graça'; this.el.dataset.pin = ''; }
+      else { this.pin = [-9.13095, 38.71639]; this.label = 'Igreja da Graça'; this.el.dataset.pin = 'shape'; }
+      this.xEl.textContent = '×' + this.fmt(13 / span);
+      this.whereEl.textContent = span > 1.5 ? 'Portugal, o processo inteiro' : span > .03 ? 'Lisboa, um workflow' : 'Largo da Graça, a tarefa';
+      this.knob.style.left = (this.s * 100).toFixed(1) + '%';
+      let pt;
+      this.sample(this.cols, this.rows, (g, w, h) => {
+        const k = w / (span * cos);
+        pt = ([x, y]) => [w / 2 + (x - lon) * cos * k, h / 2 - (y - lat) * k];
+        const trace = ring => { ring.forEach((c, i) => { const [x, y] = pt(c); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
+        // no bairro, o pontilhado da terra apaga-se para as ruas se lerem
+        const land = Math.round(22 * (1 - street));
+        g.beginPath(); this.geo.land.forEach(r => { trace(r); g.closePath(); });
+        g.fillStyle = `rgb(${land},${land},${land})`; g.fill('evenodd');
+        g.strokeStyle = 'rgb(255,255,255)'; g.lineWidth = Math.max(3, w / 70); g.stroke();
+        g.beginPath(); this.geo.border.forEach(trace);
+        g.setLineDash([w / 60, w / 70]); g.strokeStyle = 'rgb(190,190,190)'; g.lineWidth = Math.max(2, w / 160); g.stroke();
+        g.setLineDash([]);
+        if (street > 0) {
+          // as ruas aparecem por cima da terra quando a escala chega ao bairro
+          g.beginPath(); this.streets.streets.forEach(trace);
+          g.strokeStyle = `rgba(140,140,140,${street})`; g.lineWidth = Math.max(3, w / 140); g.lineCap = g.lineJoin = 'round'; g.stroke();
+          g.beginPath(); this.streets.church.forEach(r => { trace(r); g.closePath(); });
+          g.fillStyle = `rgba(255,255,255,${street})`; g.fill();
+          g.strokeStyle = `rgba(255,255,255,${street})`; g.lineWidth = Math.max(3, w / 120); g.stroke();
+        }
+      });
+      const [mx, my] = pt(this.pin);
+      this.mx = Math.round(mx / (this.cols * CELL * 4) * this.cols);
+      this.my = Math.round(my / (this.rows * 4) * this.rows);
+      this.drawMark(t);
+      this.draw(t);
+    }
+    tick(t) { this.render(t); }
+  }
+  ZoomMap.prototype.layout = AsciiMap.prototype.layout;
+  ZoomMap.prototype.drawMark = AsciiMap.prototype.drawMark;
+
   let items = [];
   fontsReady.then(() => {
     measure();
     items = [
       ...[...document.querySelectorAll('[data-ascii]')].map(el => new Engraving(el)),
       ...[...document.querySelectorAll('[data-ascii-map]')].map(el => new AsciiMap(el)),
+      ...[...document.querySelectorAll('[data-zoom]')].map(el => new ZoomMap(el)),
     ];
   });
 
