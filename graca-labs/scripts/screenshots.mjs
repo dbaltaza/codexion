@@ -4,9 +4,10 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { loadPlaywright } from './pw.mjs';
+import { serve } from './serve.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const url = pathToFileURL(join(root, 'dist', 'index.html')).href;
+const { server, url } = await serve();
 const out = join(root, 'screenshots');
 mkdirSync(out, { recursive: true });
 const { chromium } = loadPlaywright();
@@ -39,4 +40,5 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.close();
 }
 await browser.close();
+server.close();
 console.log('capturas em screenshots/');

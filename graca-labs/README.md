@@ -1,6 +1,6 @@
 # Graça Labs: site
 
-Homepage estática do estúdio Graça Labs. HTML e CSS, sem frameworks e sem backend. O único JavaScript é `src/motion.js` (~30 linhas): só arranca as animações e, sem ele, a página aparece completa.
+Homepage estática do estúdio Graça Labs. HTML e CSS, sem frameworks e sem backend. O JavaScript (`src/motion.js`) desenha a gravura em ASCII e faz as entradas; sem ele, a página mostra a gravura normal e todo o texto.
 Fica nesta pasta para não misturar com o projeto C na raiz do repositório.
 
 ## Comandos
@@ -26,30 +26,31 @@ que todas as âncoras têm destino, que os links se alcançam por teclado e que 
 | Cores, tipografia, grelha, curvas e durações de movimento | `src/styles.css` (variáveis no topo) |
 | Quando as animações arrancam | `src/motion.js` |
 | Email de contacto | `site.config.json` |
-| Gravura | `assets/gravura-graca.webp` (1120×740) e `assets/gravura-graca-720.webp` |
+| Gravura (origem do ASCII) | `assets/gravura-graca.webp` (1120×740) |
 
 **Gravura.** Foi recortada do mockup (`reference/graca-labs-mockup-editorial.png`) com
-`scripts/extract-gravura.py`, porque não havia um ficheiro original isolado. O fundo do ficheiro é
-ligeiramente mais escuro do que a página e o CSS usa `mix-blend-mode: lighten`, para a gravura assentar
-sem retângulo à volta. Se a substituir, mantenha o fundo preto (mais escuro do que `#141413`) e,
-se a proporção mudar, atualize `width`/`height` no `<img>`.
-Se houver o original em alta resolução, vale a pena exportar uma versão com cerca de 1800 px de
-largura: a atual tem 1120 px e fica um pouco suave em ecrãs Retina grandes.
+`scripts/extract-gravura.py`, porque não havia um ficheiro original isolado. Para trocar, basta
+substituir o WebP: o ASCII é gerado a partir dele. Funciona melhor com traço claro sobre fundo preto.
 
-## Movimento
+## Gravura em ASCII e movimento
 
-O momento principal é a entrada: a linha do cabeçalho desenha-se, a gravura é "impressa" numa
-varredura diagonal, o título sobe linha a linha e a descrição ganha foco. Só começa quando a gravura
-está descodificada. Depois disso:
+O fundo do hero e as três figuras do Estúdio são a gravura (`assets/gravura-graca.webp`) redesenhada
+em caracteres monoespaçados no browser. A escala vai de `' .:-=+*LG#%@'`, com o G e o L de Graça Labs.
+Os caracteres cintilam devagar e acendem à volta do cursor no hero. A animação corre a cerca de 15 fps,
+só quando a figura está visível e o separador está ativo.
 
-- Ao fazer scroll, a gravura fica ligeiramente para trás. Usa CSS `animation-timeline` e só corre
-  onde o browser suporta.
-- O processo do Estúdio desenha-se pela ordem das etapas: a régua, depois cada marca, depois cada texto.
-- O título "Vamos conversar." sobe quando entra no ecrã.
-- No hover, o sublinhado e a seta das ligações reagem.
+Afinações em `src/motion.js`:
+- `RAMP`: os caracteres, do mais claro ao mais denso.
+- `cols`: densidade, 300 colunas no desktop e 150 no telemóvel.
+- `data-crop="x,y,largura,altura"` no HTML: que parte da gravura cada figura mostra (frações de 0 a 1).
 
-Com `prefers-reduced-motion: reduce` ou sem JavaScript, tudo aparece no estado final, sem animação.
-Para ver a entrada fotograma a fotograma, usar `node scripts/screenshots.mjs --frames`.
+Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado, sem entradas animadas.
+
+Paleta (em `src/styles.css`): fundo `#080a0b`, texto `#fafafa`, cinzentos `#a3a3a3`, `#737373` e `#525252`,
+filetes `rgba(255,255,255,.08)`. A fonte é a de sistema (SF em Apple) e o ASCII usa a monoespaçada do sistema.
+
+Os scripts de verificação servem `dist/` por HTTP local, porque o canvas não pode ler a imagem em `file://`.
+Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em vez do ASCII: usar `npm run preview`.
 
 ## Em falta antes de publicar
 

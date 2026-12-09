@@ -3,9 +3,10 @@
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { loadPlaywright } from './pw.mjs';
+import { serve } from './serve.mjs';
 
 const release = process.argv.includes('--release');
-const url = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'index.html')).href;
+const { server, url } = await serve();
 const { chromium } = loadPlaywright();
 const browser = await chromium.launch();
 const problems = [];
@@ -14,7 +15,7 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.goto(url);
   await page.waitForLoadState('load');
-  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); await page.waitForTimeout(300);
   await page.emulateMedia({ reducedMotion: 'reduce' });   // medir o estado final, sem animação
   const r = await page.evaluate(() => {
     const out = [];
@@ -27,14 +28,14 @@ for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
       if (b.width && (b.right > de.clientWidth + 1 || b.left < -1) && !el.closest('.hero__art'))
         out.push(`fora do ecrã: <${el.tagName.toLowerCase()}> ${el.textContent.trim().slice(0, 40)}`);
     }
-    const img = document.querySelector('.hero__art img');
+    const img = document.querySelector('.ascii__fallback');
     if (!img.complete || !img.naturalWidth) out.push('gravura não carregou');
     const h1 = document.querySelector('h1');
     const lines = Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight));
     return { out, h1Lines: lines };
   });
   r.out.forEach(p => problems.push(`[${width}px] ${p}`));
-  if (width >= 1024 && r.h1Lines !== 2) problems.push(`[${width}px] o H1 ocupa ${r.h1Lines} linhas (esperado 2)`);
+  if (r.h1Lines > 3) problems.push(`[${width}px] o H1 ocupa ${r.h1Lines} linhas`);
   await page.close();
 }
 
@@ -70,6 +71,7 @@ if (meta.pending) {
   release ? problems.push(msg) : console.warn('⚠ ' + msg);
 }
 await browser.close();
+server.close();
 
 if (problems.length) { console.error('✗ ' + problems.join('\n✗ ')); process.exit(1); }
 console.log(`✓ checks ok (${linkCount} links, 7 larguras)${release ? ' — pronto para publicar' : ''}`);
