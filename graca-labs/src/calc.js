@@ -1,9 +1,9 @@
 // Calculadora: custo anual de tarefas repetitivas que podiam ser automáticas.
 (() => {
   const $ = id => document.getElementById(id);
-  const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const eurC = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const num = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+  const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+  const eurC = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+  const num = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0, useGrouping: 'always' });
   const dec = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fields = ['pessoas', 'horas', 'custo', 'auto'];
