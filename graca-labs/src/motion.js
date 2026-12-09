@@ -411,11 +411,11 @@
   });
 })();
 
-// hora de Lisboa no contacto
+// hora de Lisboa (contacto e fecho)
 (() => {
-  const el = document.getElementById('lisboa-hora');
-  if (!el) return;
+  const els = document.querySelectorAll('.lisboa-hora');
+  if (!els.length) return;
   const fmt = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
-  const set = () => { const d = new Date(); el.textContent = fmt.format(d); el.dateTime = d.toISOString(); };
+  const set = () => { const d = new Date(); els.forEach(el => { el.textContent = fmt.format(d); el.dateTime = d.toISOString(); }); };
   set(); setInterval(set, 15000);
 })();

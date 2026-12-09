@@ -11,7 +11,7 @@ const { chromium } = loadPlaywright();
 const browser = await chromium.launch();
 const problems = [];
 
-for (const pageName of ['', 'calculadora.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+for (const pageName of ['', 'calculadora.html', 'contacto.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
   await page.goto(url + pageName);
@@ -51,7 +51,6 @@ const meta = await page.evaluate(() => ({
     .filter(h => h.length > 1 && !document.getElementById(h.slice(1))),
   imgDims: [...document.images].filter(i => !i.getAttribute('width') || !i.getAttribute('height')).length,
   imgAlt: [...document.images].filter(i => !i.hasAttribute('alt') || (!i.alt && !i.closest('.footer__mark'))).length,
-  pending: !!document.querySelector('.contact-pending'),
   contactLinks: [...document.querySelectorAll('a')].filter(a => a.textContent.includes('Contacto') || a.textContent.includes('Vamos conversar')).map(a => a.getAttribute('href')),
 }));
 if (meta.lang !== 'pt-PT') problems.push('lang não é pt-PT');
@@ -60,7 +59,7 @@ if (!meta.desc) problems.push('sem meta description');
 if (meta.anchors.length) problems.push(`âncoras sem destino: ${meta.anchors.join(', ')}`);
 if (meta.imgDims) problems.push('imagem sem width/height');
 if (meta.imgAlt) problems.push('imagem sem alt');
-if (meta.contactLinks.some(h => h !== '#contacto' && !h.startsWith('mailto:'))) problems.push(`links de contacto: ${meta.contactLinks}`);
+if (meta.contactLinks.some(h => h !== 'contacto.html' && !h.startsWith('mailto:'))) problems.push(`links de contacto: ${meta.contactLinks}`);
 
 // Tab order: every link must be reachable by keyboard.
 await page.evaluate(() => document.querySelectorAll('a').forEach((a, i) => a.dataset.k = i));
@@ -69,6 +68,8 @@ for (let i = 0; i < 60; i++) { await page.keyboard.press('Tab'); const k = await
 const linkCount = await page.locator('a').count();
 if (tabbed.size < linkCount) problems.push(`teclado alcança ${tabbed.size} de ${linkCount} links`);
 
+await page.goto(url + 'contacto.html');
+meta.pending = await page.evaluate(() => !!document.querySelector('.contact-pending'));
 if (meta.pending) {
   const msg = 'falta o email de contacto em site.config.json';
   release ? problems.push(msg) : console.warn('⚠ ' + msg);

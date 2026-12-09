@@ -77,7 +77,9 @@ Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em 
 
 ## Em falta antes de publicar
 
-- **Email de contacto.** Preencha `"email"` em `site.config.json`. Até lá, a secção Contacto mostra
-  um aviso visível e `npm run check:release` falha. Não há formulário.
+- **Email de contacto.** Preencha `"email"` em `site.config.json`. Até lá, a página `contacto.html` mostra
+  um aviso visível no lugar do formulário e `npm run check:release` falha. Com o email, o build põe lá um
+  formulário (nome, email, empresa, mensagem) que abre o programa de email do visitante com a mensagem
+  escrita (`src/contact.js`). Não há servidor: nada é enviado sem o visitante carregar em enviar no email.
 - **Domínio.** Não está definido, por isso não há `canonical` nem tags Open Graph com URL absoluto.
 - Não há analytics nem redes sociais (de propósito).

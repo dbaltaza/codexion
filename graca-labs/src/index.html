@@ -36,7 +36,7 @@
         <ul class="nav">
           <li><a href="#estudio">Estúdio</a></li>
           <li><a href="calculadora.html">Calculadora</a></li>
-          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
     </div>
@@ -53,11 +53,11 @@
       <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false" hidden>Pausar animação</button>
 
       <div class="hero__text">
-        <p class="label">Automação com IA em Lisboa</p>
+        <p class="label">Automação com IA em Lisboa, desde 2026</p>
         <h1 id="hero-title"><span>IA aplicada a</span> <span>problemas reais.</span></h1>
         <p class="lede">Automatizamos processos e workflows com IA para equipas que querem a automação a correr, não só um protótipo.</p>
         <div class="hero__actions">
-          <a class="button" href="#contacto">Vamos conversar <span aria-hidden="true">↗</span></a>
+          <a class="button" href="contacto.html">Vamos conversar <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="calculadora.html">Quanto custa não automatizar</a>
         </div>
       </div>
@@ -113,38 +113,30 @@
     </section>
 
     <section class="frame build" aria-labelledby="build-title">
-      <div class="build__panel" data-reveal>
-        <div class="build__head">
-          <p class="build__k">O que fica feito</p>
-          <h2 id="build-title">Automações que a equipa consegue ver, rever e manter.</h2>
-          <p class="build__sub">Nada fica numa caixa preta: cada passo do workflow tem um dono, um registo e uma forma de o desligar.</p>
+      <div class="build__head" data-reveal>
+        <p class="label">O que fica feito</p>
+        <h2 id="build-title">Automações que a equipa consegue ver, rever e manter.</h2>
+        <p class="build__sub">Nada fica numa caixa preta: cada passo do workflow tem um dono, um registo e uma forma de o desligar.</p>
+      </div>
+      <div class="calcada" aria-hidden="true"></div>
+      <div class="build__tiles" data-reveal>
+        <div class="tile">
+          <h3 class="tile__k">Feito à medida da equipa</h3>
+          <dl class="build__list">
+            <div><dt>Workflows</dt><dd>Desenhados a partir do processo que já existe, não colados por cima.</dd></div>
+            <div><dt>Ligações</dt><dd>Aos sistemas que a equipa já usa: email, folhas de cálculo, faturação.</dd></div>
+            <div><dt>Revisão</dt><dd>Quando a IA não tem certeza, uma pessoa aprova antes de seguir.</dd></div>
+          </dl>
         </div>
-        <div class="build__horizon" aria-hidden="true"></div>
-        <div class="build__cols">
-          <div class="build__col">
-            <h3 class="build__k">Feito à medida da equipa</h3>
-            <dl class="build__list">
-              <div><dt>Workflows</dt><dd>Desenhados a partir do processo que já existe, não colados por cima.</dd></div>
-              <div><dt>Ligações</dt><dd>Aos sistemas que a equipa já usa: email, folhas de cálculo, faturação.</dd></div>
-              <div><dt>Revisão</dt><dd>Quando a IA não tem certeza, uma pessoa aprova antes de seguir.</dd></div>
-            </dl>
-          </div>
-          <div class="build__col">
-            <h3 class="build__k">Entregue para ficar</h3>
-            <dl class="build__list">
-              <div><dt>Documentação</dt><dd>Cada workflow vem explicado: o que faz, porquê e onde se mexe.</dd></div>
-              <div><dt>Monitorização</dt><dd>Avisa quando alguma coisa falha, antes de alguém dar por isso.</dd></div>
-              <div><dt>Passagem</dt><dd>A equipa aprende a ajustar o workflow sem depender de nós.</dd></div>
-            </dl>
-          </div>
+        <div class="tile">
+          <h3 class="tile__k">Entregue para ficar</h3>
+          <dl class="build__list">
+            <div><dt>Documentação</dt><dd>Cada workflow vem explicado: o que faz, porquê e onde se mexe.</dd></div>
+            <div><dt>Monitorização</dt><dd>Avisa quando alguma coisa falha, antes de alguém dar por isso.</dd></div>
+            <div><dt>Propriedade</dt><dd>O código fica com a empresa, e o modelo de IA troca-se quando aparecer um melhor.</dd></div>
+          </dl>
         </div>
       </div>
-      <ul class="principles" data-reveal>
-        <li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2 2h12v1H2zM2 13h12v1H2zM2 3h1v10H2zM13 3h1v10h-1zM5 5h6v6H5z"/></svg><h3>Vosso de raiz.</h3><p>O código e as configurações ficam com a empresa, na conta da empresa.</p></li>
-        <li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2 4h9V2l3 3-3 3V6H2zM14 10H5V8l-3 3 3 3v-2h9z"/></svg><h3>Sem amarras a um modelo.</h3><p>O modelo de IA troca-se quando aparece um melhor ou mais barato.</p></li>
-        <li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2 9h3v5H2zM6.5 5h3v9h-3zM11 2h3v12h-3z"/></svg><h3>Medido em horas.</h3><p>Cada automação mostra o tempo que devolveu à equipa.</p></li>
-        <li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 2h4v5H6zM3 9h10v5H3z"/></svg><h3>Uma pessoa decide.</h3><p>O que é sensível passa sempre por alguém antes de sair.</p></li>
-      </ul>
     </section>
 
     <section class="frame examples" aria-labelledby="exemplos-title">
@@ -183,61 +175,36 @@
       </div>
     </section>
 
-    <section class="frame contact" id="contacto" aria-labelledby="contacto-title">
-      <div class="talk" data-reveal>
-        <div class="talk__head">
-          <h2 id="contacto-title">Vamos conversar.</h2>
-          <p class="talk__lede">Conte-nos o problema que tem em mãos, quanto tempo leva e onde estão os dados.</p>
-        </div>
-        <p class="talk__clock" aria-live="off"><span class="talk__dot" aria-hidden="true"></span>Em Lisboa são <time id="lisboa-hora">—</time></p>
-
-        <div class="talk__reach">
-          <!-- @contact-email: preenchido no build a partir de site.config.json -->
-        </div>
-
-        <div class="talk__col talk__col--how">
-          <h3 class="talk__k">Como corre</h3>
-          <ol class="talk__steps">
-            <li><span class="talk__n" aria-hidden="true">1</span><span><strong>Uma conversa</strong> sobre o processo e onde se perdem as horas.</span></li>
-            <li><span class="talk__n" aria-hidden="true">2</span><span><strong>Uma proposta de piloto</strong> para um só workflow, com o que fica feito e quando.</span></li>
-            <li><span class="talk__n" aria-hidden="true">3</span><span><strong>O piloto</strong>, de 2 a 4 semanas, com dados reais.</span></li>
-          </ol>
-        </div>
-        <div class="talk__col talk__col--bring">
-          <h3 class="talk__k">Ajuda trazer</h3>
-          <ul class="talk__list">
-            <li>Que tarefa se repete, e quem a faz</li>
-            <li>Quantas horas leva por semana</li>
-            <li>Em que sistemas estão os dados</li>
-          </ul>
-        </div>
-      </div>
-    </section>
   </main>
 
   <section class="closing" aria-labelledby="fecho-title">
     <div class="frame closing__inner">
+      <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Em Lisboa são <time class="lisboa-hora">—</time></p>
       <h2 id="fecho-title" class="closing__title">Automação que fica a correr.</h2>
+      <p class="closing__sub">Fundados em 2026. O primeiro piloto pode ser o seu.</p>
       <div class="closing__actions">
-        <a class="button button--ghost" href="calculadora.html">Fazer as contas</a>
-        <a class="button" href="#contacto">Vamos conversar <span aria-hidden="true">↗</span></a>
+        <a class="button" href="contacto.html">Vamos conversar <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="calculadora.html">Fazer as contas primeiro</a>
       </div>
     </div>
   </section>
 
   <footer class="site-footer">
     <div class="frame site-footer__row">
-      <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
-      <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
-        <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
-        <pre class="ascii__out" aria-hidden="true"></pre>
-      </figure>
+      <div class="site-footer__sign">
+        <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+          <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
+          <pre class="ascii__out" aria-hidden="true"></pre>
+        </figure>
+        <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
+      </div>
       <nav class="site-footer__nav" aria-label="Rodapé">
-        <a href="#estudio">Estúdio</a><span aria-hidden="true">·</span><a href="calculadora.html">Calculadora</a><span aria-hidden="true">·</span><a href="#contacto">Contacto</a>
+        <a href="#estudio">Estúdio</a><a href="calculadora.html">Calculadora</a><a href="contacto.html">Contacto</a>
       </nav>
     </div>
     <div class="frame site-footer__base">
-      <p>© 2026 · Graça Labs · Lisboa</p>
+      <p>Graça Labs · Lisboa · desde 2026</p>
+      <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
       <p class="site-footer__credit">Mapas: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> e Natural Earth.</p>
     </div>
   </footer>
