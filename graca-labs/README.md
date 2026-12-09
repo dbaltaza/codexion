@@ -57,12 +57,14 @@ Afinações em `src/motion.js`:
 - `cols`: densidade, 300 colunas no desktop e 150 no telemóvel.
 - `data-crop="x,y,largura,altura"` no HTML: que parte da gravura cada figura mostra (frações de 0 a 1).
 
-A Fig. 3 é um workflow em ASCII animado (entrada → IA lê → valida → regista).
 As Fig. 1 e 2 são mapas em ASCII que fazem zoom quando entram no ecrã: primeiro Portugal, com uma marca
-em Lisboa, e depois o estuário do Tejo, com a marca na Graça. A costa vem do
+em Lisboa, depois o estuário do Tejo, com a marca na Graça, e por fim as ruas do Largo da Graça, com a igreja a branco. A costa vem do
 Natural Earth 1:10m (`assets/mapa-lisboa.json`, gerado por `scripts/extract-map.mjs`). No HTML,
 `data-from`/`data-to` são `longitude,latitude,largura em graus` do início e do fim do zoom, e
 `data-mark` é o ponto marcado.
+As ruas da Fig. 3 vêm do OpenStreetMap (`assets/ruas-graca.json`, gerado por
+`scripts/extract-streets.mjs` a partir da API oficial). A atribuição «© OpenStreetMap contributors»
+está no rodapé e é obrigatória pela licença ODbL: não a tire enquanto o mapa estiver na página.
 
 Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado, sem entradas animadas.
 
