@@ -85,7 +85,7 @@
           let v = lum[i];
           if (v < .035 || (this.hole && this.hole[i])) { s += ' '; continue; }
           // nos mapas a terra é um pontilhado esparso, para a costa e as ruas sobressaírem
-          if (this.sparse && v < .1) { s += noise[i] < .3 ? '.' : ' '; continue; }
+          if (this.sparse && v < .1) { s += v > .03 && noise[i] < .55 ? '.' : ' '; continue; }   // mar vazio, terra pontilhada
           v += Math.sin(t * .0016 + noise[i] * 40) * this.shimmer;  // cintilar
           if (mouse.k > .01) {                                      // o cursor acende
             const dx = (x - mouse.x) * CELL, dy = y - mouse.y;
@@ -112,13 +112,15 @@
   class Engraving extends Ascii {
     constructor(el) {
       super(el);
-      this.crop = (el.dataset.crop || '0,0,1,1').split(',').map(Number);
+      this.cropLg = (el.dataset.crop || '0,0,1,1').split(',').map(Number);
+      this.cropSm = el.dataset.cropSm ? el.dataset.cropSm.split(',').map(Number) : this.cropLg;
       this.hero = !el.classList.contains('ascii--detail');
       this.rings = [];
       loadImage(el.dataset.src).then(img => { this.img = img; this.layout(); this.observe(); this.follow(); });
     }
     layout() {
       const box = this.el.getBoundingClientRect();
+      this.crop = box.width < 640 ? this.cropSm : this.cropLg;   // no telemóvel, só as torres
       const [cx, cy, cw, ch] = this.crop;
       const iw = this.img.naturalWidth, ih = this.img.naturalHeight;
       const sw = iw * cw, sh = ih * ch;
@@ -286,14 +288,13 @@
           // escala de rua: só ruas e caminhos, a igreja cheia
           const poly = (list, fill) => { g.beginPath(); list.forEach(r => { trace(r); g.closePath(); }); g.fillStyle = fill; g.fill(); };
           const line = (list, color, width) => { g.beginPath(); list.forEach(trace); g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
-          line(this.geo.paths, 'rgb(60,60,60)', Math.max(2, w / 320));
           line(this.geo.streets, 'rgb(140,140,140)', Math.max(3, w / 140));
           poly(this.geo.church, 'rgb(255,255,255)');
           line(this.geo.church, 'rgb(255,255,255)', Math.max(3, w / 120));
         } else {
           // sem grelha: a terra fica num pontilhado ténue e a costa a claro, para ler bem parado
           g.beginPath(); this.geo.land.forEach(r => { trace(r); g.closePath(); });
-          g.fillStyle = 'rgb(16,16,16)'; g.fill('evenodd');
+          g.fillStyle = 'rgb(22,22,22)'; g.fill('evenodd');
           g.strokeStyle = 'rgb(255,255,255)'; g.lineWidth = Math.max(3, w / 70); g.stroke();
           // fronteira com Espanha
           g.beginPath(); this.geo.border.forEach(trace);

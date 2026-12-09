@@ -14,7 +14,12 @@ const slot = '<!-- @contact-email: preenchido no build a partir de site.config.j
 
 const block = valid
   ? `<a class="contact-line" href="mailto:${email.trim()}"><span class="contact-line__k">Email</span><span class="contact-line__v">${email.trim()} <span class="contact-line__arrow" aria-hidden="true">↗</span></span></a>`
-  : `<p class="contact-pending">O email direto fica disponível em breve. Até lá, a calculadora dá-lhe os números para a conversa.</p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
+  : `<p class="contact-pending">Ainda não temos email público. Assim que houver, fica aqui, nesta secção.</p>\n        <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
+
+const slotCalc = '<!-- @contact-email-calc: preenchido no build a partir de site.config.json -->';
+const blockCalc = valid
+  ? `<a class="button" href="mailto:${email.trim()}">Vamos conversar <span aria-hidden="true">↗</span></a>`
+  : `<p class="contact__text">Ainda não temos email público. Estes números ficam guardados neste browser até voltar.</p>`;
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
@@ -24,6 +29,9 @@ cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 const html = readFileSync(join(src, 'index.html'), 'utf8');
 if (!html.includes(slot)) throw new Error('Marcador do email não encontrado em src/index.html');
 writeFileSync(join(dist, 'index.html'), html.replace(slot, block));
+const calc = readFileSync(join(src, 'calculadora.html'), 'utf8');
+if (!calc.includes(slotCalc)) throw new Error('Marcador do email não encontrado em src/calculadora.html');
+writeFileSync(join(dist, 'calculadora.html'), calc.replace(slotCalc, blockCalc));
 
 console.log(valid ? `build ok → dist/ (email: ${email.trim()})`
                   : 'build ok → dist/  ⚠ falta o email em site.config.json (a secção Contacto mostra um aviso)');

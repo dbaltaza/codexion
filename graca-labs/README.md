@@ -37,7 +37,7 @@ substituir o WebP: o ASCII é gerado a partir dele. Funciona melhor com traço c
 
 `calculadora.html` estima o custo anual do trabalho repetitivo que podia ser automático:
 `pessoas × horas/semana × % automatizável × semanas/ano × custo/hora`. Mostra:
-- o custo por ano e por mês, as horas e o equivalente em pessoas a tempo inteiro (1 800 h);
+- o custo por ano e por mês, as horas e o equivalente em pessoas a tempo inteiro (40 h × as semanas de trabalho por ano);
 - o acumulado do ano até ao segundo atual;
 - o custo de adiar 3, 6, 12 e 24 meses, em barras ASCII.
 

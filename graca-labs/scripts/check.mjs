@@ -58,7 +58,7 @@ if (!meta.desc) problems.push('sem meta description');
 if (meta.anchors.length) problems.push(`âncoras sem destino: ${meta.anchors.join(', ')}`);
 if (meta.imgDims) problems.push('imagem sem width/height');
 if (meta.imgAlt) problems.push('imagem sem alt');
-if (meta.contactLinks.some(h => h !== '#contacto')) problems.push(`links de contacto: ${meta.contactLinks}`);
+if (meta.contactLinks.some(h => h !== '#contacto' && !h.startsWith('mailto:'))) problems.push(`links de contacto: ${meta.contactLinks}`);
 
 // Tab order: every link must be reachable by keyboard.
 const tabbed = [];

@@ -12,24 +12,26 @@
   // repor os valores da última visita, se houver
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = saved[k];
+    if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = String(saved[k]).replace('.', ',');
   } catch {}
 
   // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
   const last = {};
+  const parse = t => parseFloat(String(t).replace(/\s|\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  const show = (id, v) => id === 'pessoas' || id === 'semanas' ? String(Math.round(v)) : String(v).replace('.', ',');
   const val = id => {
-    const el = $(id), v = parseFloat(String(el.value).replace(',', '.'));
+    const el = $(id), raw = parse(el.value), v = id === 'pessoas' || id === 'semanas' ? Math.round(raw) : raw;
     if (!Number.isFinite(v)) return last[id] ?? +el.defaultValue;
     return (last[id] = Math.min(+el.max, Math.max(+el.min, v)));
   };
   // ao sair do campo, corrige o número e diz porquê
   const fix = id => {
-    const el = $(id), raw = parseFloat(String(el.value).replace(',', '.')), ok = val(id);
+    const el = $(id), raw = parse(el.value), ok = val(id);
     const note = el.closest('.field').querySelector('.field__error');
     const out = !Number.isFinite(raw) || raw !== ok;
-    el.value = ok;
+    el.value = show(id, ok);
     const r = $(id + '-r'); if (r) r.value = ok;
-    note.textContent = out ? `Use um valor entre ${num.format(+el.min)} e ${num.format(+el.max)}. Ficou ${num.format(ok)}.` : '';
+    note.textContent = out ? `Use um valor entre ${num.format(+el.min)} e ${num.format(+el.max)}. Ficou ${show(id, ok)}.` : '';
     update();
   };
   for (const id of [...fields, 'semanas']) {
@@ -43,7 +45,7 @@
   for (const f of fields) {
     const n = $(f), r = $(f + '-r');
     r.value = n.value;
-    r.addEventListener('input', () => { n.value = r.value; n.closest('.field').querySelector('.field__error').textContent = ''; update(); });
+    r.addEventListener('input', () => { n.value = show(f, +r.value); n.closest('.field').querySelector('.field__error').textContent = ''; update(); });
     n.addEventListener('input', () => { if (n.value !== '') r.value = val(f); update(); });
   }
   $('semanas').addEventListener('input', update);
@@ -69,7 +71,7 @@
     $('r-ano').textContent = eur.format(year);
     $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
     $('r-horas').textContent = num.format(hours) + ' h';
-    const fte = hours / 1800;
+    const fte = hours / (40 * w);   // uma pessoa a tempo inteiro = 40 h × semanas por ano
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? ' pessoa a tempo inteiro' : ' pessoas a tempo inteiro') : 'menos de 0,1 pessoas';
     bars(month);
     try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...fields, 'semanas'].map(k => [k, val(k)])))); } catch {}
