@@ -68,8 +68,9 @@ está no rodapé e é obrigatória pela licença ODbL: não a tire enquanto o ma
 
 Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado, sem entradas animadas.
 
-Paleta (em `src/styles.css`): fundo `#080a0b`, texto `#fafafa`, cinzentos `#a3a3a3`, `#737373` e `#525252`,
-filetes `rgba(255,255,255,.08)`. A fonte é a de sistema (SF em Apple) e o ASCII usa a monoespaçada do sistema.
+Paleta (em `src/styles.css`): fundo `#141413`, texto `#EFECE4`, secundário `#B7B1A6`, latão `#A68B60`,
+filetes `rgba(239,236,228,.12)`. Motivos próprios: as coordenadas da Graça no cabeçalho e rodapé, e as
+escalas cartográficas (1 : 5 000 000 → 1 : 5 000) por cima de cada mapa. A fonte é a de sistema (SF em Apple) e o ASCII usa a monoespaçada do sistema.
 
 Os scripts de verificação servem `dist/` por HTTP local, porque o canvas não pode ler a imagem em `file://`.
 Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em vez do ASCII: usar `npm run preview`.

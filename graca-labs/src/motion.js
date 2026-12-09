@@ -115,7 +115,7 @@
       const [cx, cy, cw, ch] = this.crop;
       const iw = this.img.naturalWidth, ih = this.img.naturalHeight;
       const sw = iw * cw, sh = ih * ch;
-      const cols = this.hero ? (box.width < 640 ? 150 : 300) : 72;
+      const cols = this.hero ? (box.width < 640 ? 130 : 210) : 72;
       const rows = Math.round(cols * (sh / sw) * CELL);
       this.sample(cols, rows, (g, w, h) => g.drawImage(this.img, iw * cx, ih * cy, sw, sh, 0, 0, w, h));
       // o preto do papel fica vazio; meios-tons sobem

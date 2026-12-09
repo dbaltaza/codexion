@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Graça Labs · Automação com IA em Lisboa</title>
-  <meta name="claude:search" content="Homepage de um estúdio de automação com IA e workflows em Lisboa, em português. Tema quase preto com uma gravura de uma igreja de duas torres desenhada em caracteres ASCII animados por trás do título centrado, colunas separadas por filetes finos e botões claros. Inclui o processo do estúdio em três etapas e um fecho de contacto. Landing page, site institucional.">
+  <meta name="claude:search" content="Homepage de um estúdio de automação com IA e workflows em Lisboa, em português. Tema carvão quente com uma gravura de uma igreja de duas torres desenhada em caracteres ASCII animados à esquerda do título, coordenadas da Graça no cabeçalho e mapas em ASCII com escalas cartográficas. Inclui o processo do estúdio em três etapas e um fecho de contacto. Landing page, site institucional.">
   <meta name="description" content="A Graça Labs é um estúdio de automação com IA em Lisboa. Automatizamos processos e workflows para equipas que querem ir além do protótipo.">
-  <meta name="theme-color" content="#080a0b">
+  <meta name="theme-color" content="#141413">
   <meta name="color-scheme" content="dark">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="styles.css">
@@ -18,33 +18,33 @@
   <header class="site-header">
     <div class="frame site-header__inner">
       <a class="brand" href="#topo">Graça Labs</a>
+      <p class="coords" aria-label="Coordenadas da Graça, Lisboa">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
       <nav aria-label="Principal">
         <ul class="nav">
           <li><a href="#estudio">Estúdio</a></li>
           <li><a href="calculadora.html">Calculadora</a></li>
-          <li><a class="button button--small" href="#contacto">Contacto</a></li>
+          <li><a href="#contacto">Contacto</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main id="conteudo">
-    <!-- Hero: a gravura da Graça, redesenhada em caracteres, por trás do título -->
+    <!-- Hero: a gravura da Graça em caracteres à esquerda, o texto à direita -->
     <section class="frame hero" id="topo" aria-labelledby="hero-title">
-      <figure class="ascii" data-ascii data-src="assets/gravura-graca.webp" data-crop="0,0.02,0.64,0.93">
+      <figure class="ascii hero__art" data-ascii data-src="assets/gravura-graca.webp" data-crop="0,0.02,0.97,0.98">
         <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740"
              alt="Gravura de uma igreja com duas torres sineiras no alto de uma colina arborizada, em Lisboa.">
         <pre class="ascii__out" aria-hidden="true"></pre>
       </figure>
-      <div class="hero__veil" aria-hidden="true"></div>
 
       <div class="hero__text">
         <p class="label">Automação com IA · Lisboa</p>
-        <h1 id="hero-title">IA aplicada a problemas reais.</h1>
+        <h1 id="hero-title"><span>IA aplicada a</span> <span>problemas reais.</span></h1>
         <p class="lede">Automatizamos processos e workflows com IA para equipas que querem ir além do protótipo.</p>
         <div class="hero__actions">
           <a class="button" href="#contacto">Vamos conversar <span aria-hidden="true">↗</span></a>
-          <a class="quiet-link" href="#estudio">Como trabalhamos <span aria-hidden="true">›</span></a>
+          <a class="text-link" href="calculadora.html">Quanto custa não automatizar</a>
         </div>
       </div>
     </section>
@@ -61,7 +61,7 @@
       <ol class="process">
         <li data-reveal>
           <figure class="process__fig">
-            <figcaption class="label">Fig. 1 · Portugal</figcaption>
+            <figcaption class="scale"><span>1 : 5 000 000</span> Portugal</figcaption>
             <div class="ascii ascii--detail ascii--map" data-ascii-map
                  data-from="-5.2,40.3,19" data-to="-7.9,39.15,6.2"
                  data-mark="-9.139,38.722" data-label="Lisboa" aria-hidden="true">
@@ -73,7 +73,7 @@
         </li>
         <li data-reveal>
           <figure class="process__fig">
-            <figcaption class="label">Fig. 2 · Lisboa</figcaption>
+            <figcaption class="scale"><span>1 : 500 000</span> Lisboa</figcaption>
             <div class="ascii ascii--detail ascii--map" data-ascii-map
                  data-from="-9.2,38.69,1.9" data-to="-9.14,38.712,0.5"
                  data-mark="-9.1307,38.7163" data-label="Graça" aria-hidden="true">
@@ -85,7 +85,7 @@
         </li>
         <li data-reveal>
           <figure class="process__fig">
-            <figcaption class="label">Fig. 3 · Largo da Graça</figcaption>
+            <figcaption class="scale"><span>1 : 5 000</span> Largo da Graça</figcaption>
             <div class="ascii ascii--detail ascii--map" data-ascii-map data-geo="assets/ruas-graca.json"
                  data-from="-9.1310,38.7165,0.0098" data-to="-9.1310,38.7165,0.0058"
                  data-mark="-9.13095,38.71639" data-pin="shape" data-label="Igreja da Graça" aria-hidden="true">
@@ -114,7 +114,7 @@
     <section class="frame contact" id="contacto" aria-labelledby="contacto-title">
       <div class="contact__inner" data-reveal>
         <p class="label">Contacto</p>
-        <h2 id="contacto-title">Vamos conversar.</h2>
+        <h2 id="contacto-title">Vamos<br>conversar.</h2>
         <p class="contact__text">Conte-nos o problema que tem em mãos. Respondemos pessoalmente.</p>
         <!-- @contact-email: preenchido no build a partir de site.config.json -->
       </div>
@@ -123,6 +123,7 @@
 
   <footer class="frame site-footer">
     <p>Graça Labs · Lisboa</p>
+    <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
     <p class="site-footer__credit">Mapas: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> e Natural Earth.</p>
   </footer>
 </body>
