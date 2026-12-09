@@ -369,3 +369,12 @@
     rt = setTimeout(() => items.forEach(a => (a.img || a.geo) && a.layout()), 150);
   });
 })();
+
+// hora de Lisboa no contacto
+(() => {
+  const el = document.getElementById('lisboa-hora');
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
+  const set = () => { const d = new Date(); el.textContent = fmt.format(d); el.dateTime = d.toISOString(); };
+  set(); setInterval(set, 15000);
+})();
