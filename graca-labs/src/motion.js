@@ -127,7 +127,7 @@
         this.lum[i] = Math.min(1, Math.max(0, (this.lum[i] - .06) / .94) ** 0.62 * 1.1);
       const font = (this.hero ? box.width : box.width * 1.1) / (cols * CELL);
       this.out.style.fontSize = font.toFixed(2) + 'px';
-      if (this.hero) { this.addSky(Math.round(rows * .3)); this.findTowers(); }
+      if (this.hero) { this.addSky(Math.round(rows * .16)); this.findTowers(); }
       this.draw(calm || !this.hero ? 0 : -1);
     }
 
@@ -201,9 +201,9 @@
           v += ring;
           if (mouse.k > .01) {
             const dx = (x - mouse.x) * CELL, dy = y - mouse.y, d2 = dx * dx + dy * dy;
-            v += mouse.k * .4 * Math.exp(-d2 / 110);
+            v += mouse.k * .65 * Math.exp(-d2 / 160);
             // perto do cursor os caracteres baralham-se
-            if (d2 < 30 && noise[(i + ((t / 90) | 0)) % noise.length] > .6) { s += RAMP[1 + ((noise[i] * 131 + t * .02) | 0) % n]; continue; }
+            if (d2 < 55 && noise[(i + ((t / 90) | 0)) % noise.length] > .6) { s += RAMP[1 + ((noise[i] * 131 + t * .02) | 0) % n]; continue; }
           }
           s += RAMP[Math.max(1, Math.min(n, Math.round(v * n)))];
         }
@@ -279,26 +279,17 @@
         pt = ([x, y]) => [w / 2 + (x - lon) * cos * k, h / 2 - (y - lat) * k];
         const trace = ring => { ring.forEach((c, i) => { const [x, y] = pt(c); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
         if (this.geo.streets) {
-          // escala de rua: edifícios como textura, ruas a claro, a igreja cheia
+          // escala de rua: só ruas e caminhos, a igreja cheia
           const poly = (list, fill) => { g.beginPath(); list.forEach(r => { trace(r); g.closePath(); }); g.fillStyle = fill; g.fill(); };
           const line = (list, color, width) => { g.beginPath(); list.forEach(trace); g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
-          poly(this.geo.green, 'rgb(24,24,24)');
-          poly(this.geo.buildings, 'rgb(30,30,30)');
-          line(this.geo.paths, 'rgb(85,85,85)', Math.max(2, w / 300));
+          line(this.geo.paths, 'rgb(110,110,110)', Math.max(2, w / 300));
           line(this.geo.streets, 'rgb(235,235,235)', Math.max(3, w / 110));
           poly(this.geo.church, 'rgb(255,255,255)');
           line(this.geo.church, 'rgb(255,255,255)', Math.max(3, w / 120));
         } else {
-          // meridianos e paralelos de 1° (ou 0,1° de perto), muito ténues
-          const step = span > 3 ? 1 : 0.1;
-          g.strokeStyle = 'rgb(28,28,28)'; g.lineWidth = 2;
-          g.beginPath();
-          for (let x = Math.floor((lon - span) / step) * step; x < lon + span; x += step) { g.moveTo(pt([x, 0])[0], 0); g.lineTo(pt([x, 0])[0], h); }
-          for (let y = Math.floor((lat - span) / step) * step; y < lat + span; y += step) { g.moveTo(0, pt([0, y])[1]); g.lineTo(w, pt([0, y])[1]); }
-          g.stroke();
-          // terra: preenchimento ténue, costa clara
+          // sem grelha: a terra fica num pontilhado ténue e a costa a claro, para ler bem parado
           g.beginPath(); this.geo.land.forEach(r => { trace(r); g.closePath(); });
-          g.fillStyle = 'rgb(34,34,34)'; g.fill('evenodd');
+          g.fillStyle = 'rgb(16,16,16)'; g.fill('evenodd');
           g.strokeStyle = 'rgb(255,255,255)'; g.lineWidth = Math.max(3, w / 70); g.stroke();
           // fronteira com Espanha
           g.beginPath(); this.geo.border.forEach(trace);
