@@ -26,9 +26,13 @@
   const auditPath = audit.getAttribute('href');
 
   // repor os valores da última visita, se houver
+  let restored = false;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) for (const k of inputs) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
+    if (saved) {
+      for (const k of inputs) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
+      restored = true;
+    }
   } catch {}
 
   // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
@@ -70,6 +74,7 @@
   $('calc').addEventListener('submit', e => e.preventDefault());
   // a nota de exemplo sai assim que a pessoa mexe num valor
   const ex = $('r-example');
+  if (restored && ex) ex.hidden = true;   // valores guardados da última visita já não são "típicos"
   const used = () => {
     if (!ex || ex.hidden) return;
     if (calm) { ex.hidden = true; return; }
