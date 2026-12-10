@@ -11,8 +11,11 @@ import { existsSync } from 'node:fs';
 import { resolve, sep, extname, join, dirname } from 'node:path';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
-const OUT_DIR = join(ROOT, 'film', 'out');
-const DUR = 32.0;
+// Por omissão, o filme de lançamento. O demo: FILM_PAGE=film/demo/index.html FILM_DUR=44 FILM_OUT=film/out/demo
+const PAGE = process.env.FILM_PAGE || 'film/index.html';
+const OUT_DIR = join(ROOT, process.env.FILM_OUT || join('film', 'out'));
+const DUR = parseFloat(process.env.FILM_DUR || '32.0');
+const DEFAULT_RENDER = process.env.FILM_RENDER_TO || 'film/graca-labs-launch-en-16x9.mp4';
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_BIN,
@@ -180,10 +183,11 @@ async function runProbe(baseUrl, timesArg) {
   await mkdir(probeDir, { recursive: true });
   const times = timesArg
     ? timesArg.split(',').map(Number)
+    : process.env.FILM_PAGE ? Array.from({ length: 18 }, (_, i) => +((i + 0.5) * DUR / 18).toFixed(2))
     : [0.3, 1.2, 2.6, 3.4, 4.8, 6.2, 8.6, 11.4, 14.2, 15.85, 16.3, 18.6, 20.8, 22.8, 24.95, 26.8, 28.9, 30.4];
   const chrome = findChrome();
   const b = new CDPBrowser(chrome, { width: 1920, height: 1080, dpr: 1 });
-  await b.launch(baseUrl + 'film/index.html?render');
+  await b.launch(baseUrl + PAGE + '?render');
   const files = [];
   for (let i = 0; i < times.length; i++) {
     const t = times[i];
@@ -211,7 +215,7 @@ async function runProbe(baseUrl, timesArg) {
 async function renderChunk(baseUrl, { workerIdx, fStart, fEnd, fps, width, height, outPath, crf = 16, preset = 'medium' }) {
   const chrome = findChrome();
   const b = new CDPBrowser(chrome, { width, height, dpr: 1 });
-  await b.launch(baseUrl + 'film/index.html?render');
+  await b.launch(baseUrl + PAGE + '?render');
 
   const ff = spawn('ffmpeg', [
     '-y', '-loglevel', 'error',
@@ -309,7 +313,7 @@ try {
   } else if (mode === 'draft') {
     await runFull(baseUrl, join(OUT_DIR, 'draft.mp4'), { fps: 30, width: 1920, height: 1080, workers: 3, crf: 23, preset: 'veryfast' });
   } else if (mode === 'render') {
-    const out = resolve(ROOT, process.argv[3] || 'film/graca-labs-launch-en-16x9.mp4');
+    const out = resolve(ROOT, process.argv[3] || DEFAULT_RENDER);
     await runFull(baseUrl, out, { fps: 60, width: 1920, height: 1080, workers: 3, crf: 16, preset: 'medium' });
   } else {
     throw new Error(`Unknown mode: ${mode}. Use probe | draft | render`);
