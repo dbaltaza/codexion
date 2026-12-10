@@ -20,6 +20,7 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
   <script src="../motion.js" defer></script>
+  <script src="../carousel.js" defer></script>
 </head>
 <body>
   <div class="loader" aria-hidden="true">
@@ -131,25 +132,35 @@
 
     <section class="frame examples" id="exemplos" aria-labelledby="exemplos-title">
       <div class="examples__inner" data-reveal>
-        <h2 id="exemplos-title">What can be automated</h2>
-        <div class="examples__list">
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Short-term rentals and boutique hotels</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Guest support around the clock.</span> An agent replies on WhatsApp and Airbnb, dispatches cleaners and maintenance, and prepares SIBA/AIMA check-in paperwork. During the pilot, we measure how much guest support time the flow saves.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Clinics and private practices</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Fewer missed calls and appointment no-shows.</span> The receptionist answers calls and WhatsApp 24/7, collects booking details, updates the calendar and follows up on missed appointments. One recovered procedure can cover the monthly fee.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Real estate and accounting firms</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">From documents to your system of record.</span> We extract data from PDFs, invoices and contracts, follow up on missing documents and sync validated records to your ERP or CRM.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">What does a workflow look like?</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">WhatsApp message → private agent → calendar updated.</span> A guest says they’ll arrive at 8 pm. The agent finds the reservation, updates the arrival time and alerts the team. If it can’t confirm the reservation, it hands the message to a person.</p></div>
-          </details>
+        <div class="examples__head">
+          <h2 id="exemplos-title">What can be automated</h2>
+          <div class="examples__nav">
+            <button type="button" class="arrow" data-dir="-1" aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="arrow" data-dir="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
         </div>
+        <ul class="ind-track" data-carousel tabindex="0" aria-label="Examples by industry">
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t0)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="80" r="16" /><path d="M72 80h48M104 80v14M118 80v10" /></g></svg>
+            <h3>Short-term rentals and boutique hotels</h3>
+            <p><span class="ind__lead">Guest support around the clock.</span> An agent replies on WhatsApp and Airbnb, dispatches cleaners and maintenance, and prepares SIBA/AIMA check-in paperwork. During the pilot, we measure how much guest support time the flow saves.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t1" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t1)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 62h20v20h20v20H90v20H70v-20H50V82h20z" /></g></svg>
+            <h3>Clinics and private practices</h3>
+            <p><span class="ind__lead">Fewer missed calls and appointment no-shows.</span> The receptionist answers calls and WhatsApp 24/7, collects booking details, updates the calendar and follows up on missed appointments. One recovered procedure can cover the monthly fee.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t2)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 104l34-34 34 34M56 98v26h48V98M74 124v-16h12v16" /></g></svg>
+            <h3>Real estate and accounting firms</h3>
+            <p><span class="ind__lead">From documents to your system of record.</span> We extract data from PDFs, invoices and contracts, follow up on missing documents and sync validated records to your ERP or CRM.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t3" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t3)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80h72M98 64l18 16-18 16" /><circle cx="44" cy="80" r="7" /></g></svg>
+            <h3>What does a workflow look like?</h3>
+            <p><span class="ind__lead">WhatsApp message → private agent → calendar updated.</span> A guest says they’ll arrive at 8 pm. The agent finds the reservation, updates the arrival time and alerts the team. If it can’t confirm the reservation, it hands the message to a person.</p>
+          </li>
+        </ul>
       </div>
     </section>
 

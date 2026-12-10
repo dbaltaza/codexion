@@ -21,6 +21,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="motion.js" defer></script>
+  <script src="carousel.js" defer></script>
 </head>
 <body>
   <div class="loader" aria-hidden="true">
@@ -132,25 +133,35 @@
 
     <section class="frame examples" id="exemplos" aria-labelledby="exemplos-title">
       <div class="examples__inner" data-reveal>
-        <h2 id="exemplos-title">O que se pode automatizar</h2>
-        <div class="examples__list">
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Alojamento local e hotéis boutique</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Apoio a hóspedes 24 horas por dia.</span> O agente responde no WhatsApp e na Airbnb, aciona equipas de limpeza e manutenção e prepara os registos de check-in para o SIBA/AIMA. No piloto, medimos quanto tempo de apoio a hóspedes o fluxo poupa.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Clínicas e consultórios privados</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Menos chamadas perdidas e faltas às consultas.</span> O agente atende chamadas e mensagens de WhatsApp a qualquer hora, recolhe os dados necessários para a marcação, atualiza a agenda e contacta quem faltou. Um procedimento recuperado pode cobrir a mensalidade.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Imobiliário e contabilidade</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Dos documentos ao sistema de gestão.</span> Extraímos dados de PDFs, faturas e contratos, pedimos os documentos em falta e sincronizamos os registos validados com o ERP ou CRM.</p></div>
-          </details>
-          <details class="example" name="exemplos">
-            <summary><span class="example__title">Como funciona um fluxo na prática?</span><span class="example__icon" aria-hidden="true"></span></summary>
-            <div class="example__body"><p><span class="example__lead">Mensagem de WhatsApp → agente privado → agenda atualizada.</span> Um hóspede avisa que chega às 20h. O agente encontra a reserva, atualiza a hora de chegada e avisa a equipa. Se não conseguir confirmar a reserva, encaminha a mensagem para uma pessoa.</p></div>
-          </details>
+        <div class="examples__head">
+          <h2 id="exemplos-title">O que se pode automatizar</h2>
+          <div class="examples__nav">
+            <button type="button" class="arrow" data-dir="-1" aria-label="Anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="arrow" data-dir="1" aria-label="Seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
         </div>
+        <ul class="ind-track" data-carousel tabindex="0" aria-label="Exemplos por setor">
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t0)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="80" r="16" /><path d="M72 80h48M104 80v14M118 80v10" /></g></svg>
+            <h3>Alojamento local e hotéis boutique</h3>
+            <p><span class="ind__lead">Apoio a hóspedes 24 horas por dia.</span> O agente responde no WhatsApp e na Airbnb, aciona equipas de limpeza e manutenção e prepara os registos de check-in para o SIBA/AIMA. No piloto, medimos quanto tempo de apoio a hóspedes o fluxo poupa.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t1" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t1)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 62h20v20h20v20H90v20H70v-20H50V82h20z" /></g></svg>
+            <h3>Clínicas e consultórios privados</h3>
+            <p><span class="ind__lead">Menos chamadas perdidas e faltas às consultas.</span> O agente atende chamadas e mensagens de WhatsApp a qualquer hora, recolhe os dados necessários para a marcação, atualiza a agenda e contacta quem faltou. Um procedimento recuperado pode cobrir a mensalidade.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t2)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 104l34-34 34 34M56 98v26h48V98M74 124v-16h12v16" /></g></svg>
+            <h3>Imobiliário e contabilidade</h3>
+            <p><span class="ind__lead">Dos documentos ao sistema de gestão.</span> Extraímos dados de PDFs, faturas e contratos, pedimos os documentos em falta e sincronizamos os registos validados com o ERP ou CRM.</p>
+          </li>
+          <li class="ind">
+            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t3" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t3)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80h72M98 64l18 16-18 16" /><circle cx="44" cy="80" r="7" /></g></svg>
+            <h3>Como funciona um fluxo na prática?</h3>
+            <p><span class="ind__lead">Mensagem de WhatsApp → agente privado → agenda atualizada.</span> Um hóspede avisa que chega às 20h. O agente encontra a reserva, atualiza a hora de chegada e avisa a equipa. Se não conseguir confirmar a reserva, encaminha a mensagem para uma pessoa.</p>
+          </li>
+        </ul>
       </div>
     </section>
 

@@ -26,7 +26,7 @@ for (const pageName of ['', 'calculadora.html', 'contacto.html', 'en/index.html'
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible')
         out.push(`texto cortado em <${el.tagName.toLowerCase()}>: ${el.textContent.trim().slice(0, 40)}`);
       const b = el.getBoundingClientRect();
-      if (b.width && (b.right > de.clientWidth + 1 || b.left < -1) && !el.closest('.hero__art'))
+      if (b.width && (b.right > de.clientWidth + 1 || b.left < -1) && !el.closest('.hero__art, [data-carousel]'))
         out.push(`fora do ecrã: <${el.tagName.toLowerCase()}> ${el.textContent.trim().slice(0, 40)}`);
     }
     const img = document.querySelector('.ascii__fallback');
