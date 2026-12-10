@@ -27,16 +27,16 @@
 }
 
 :root {
-  --bg: #0c0b09;                                   /* preto quente, de noite na Graça */
-  --surface: #16140f;
-  --ink: #f3eee4;                                  /* calcário, não branco de ecrã */
-  --ink-2: #e6e0d4;
-  --muted: #ada597;
-  --dim: #8d8577;
-  --faint: #58513f;
-  --accent: #e2d6bd;
-  --azul: #7d9be0;                                 /* azul de azulejo: foco, marcas e o ponto vivo */
-  --line: rgba(243, 238, 228, 0.1);
+  --bg: #f1ece2;                                   /* calcário: a pedra clara de Lisboa */
+  --surface: #f8f5ef;
+  --ink: #17140f;                                  /* tinta quase preta */
+  --ink-2: #2b261e;
+  --muted: #57503f;
+  --dim: #6c6454;
+  --faint: #b9ae98;
+  --accent: #2c4f9e;
+  --azul: #2c4f9e;                                 /* azul de azulejo: foco, marcas e o ponto vivo */
+  --line: rgba(23, 20, 15, 0.12);
 
   --font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -120,7 +120,7 @@ button.button { font: inherit; border: 0; cursor: pointer; }
   height: 4.25rem;
 }
 /* a linha do topo vai de ponta a ponta do ecrã */
-.site-header { border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.site-header { border-bottom: 1px solid rgba(23, 20, 15, .14); }
 .brand { justify-self: start; padding-block: .6rem; margin-block: -.6rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
 .site-header__nav { justify-self: center; }
 .site-header__side { justify-self: end; display: flex; align-items: center; gap: clamp(1rem, 2vw, 1.5rem); }
@@ -163,7 +163,7 @@ p.statement { text-wrap: pretty; }
 @media (hover: hover) { .motion-toggle:hover { color: var(--ink); } }
 .motion-toggle[hidden] { display: none; }
 .hero__art {
-  width: min(54rem, 100%, calc((100svh - 22rem) * 1.75)); color: var(--muted);
+  width: min(54rem, 100%, calc((100svh - 22rem) * 1.75)); color: var(--azul);   /* a gravura pintada a azul, como um azulejo */
   -webkit-mask-image: radial-gradient(62% 90% at 50% 30%, #000 50%, transparent 78%);
   mask-image: radial-gradient(62% 90% at 50% 30%, #000 50%, transparent 78%);
 }
@@ -374,7 +374,7 @@ p.statement { text-wrap: pretty; }
 
 /* ---------- Rodapé -------------------------------------------------------- */
 /* Fecho: a hora de Lisboa, a frase, o ano, as ações por baixo */
-.closing { border-top: 1px solid rgba(255, 255, 255, .12); }
+.closing { border-top: 1px solid rgba(23, 20, 15, .14); }
 .closing__inner { padding-block: clamp(4.5rem, 11vw, 9rem); display: grid; justify-items: start; }
 .closing__time { display: flex; align-items: center; gap: .6rem; font-family: var(--mono); font-size: .8125rem; color: var(--muted); }
 .closing__time time { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -386,11 +386,11 @@ p.statement { text-wrap: pretty; }
 }
 .closing__sub { margin-top: 1.25rem; max-width: 40ch; color: var(--muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.3rem); }
 .closing__actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
-.button--ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.button--ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(23, 20, 15, .2); }
 @media (hover: hover) { .button--ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
 
 /* Rodapé: o emblema e a frase à esquerda, os links à direita; por baixo, o nome e as coordenadas */
-.site-footer { border-top: 1px solid rgba(255, 255, 255, .12); font-size: .875rem; color: var(--muted); }
+.site-footer { border-top: 1px solid rgba(23, 20, 15, .14); font-size: .875rem; color: var(--muted); }
 .site-footer__row {
   display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2.5rem;
   padding-block: clamp(3.5rem, 7vw, 5rem) 2.5rem;
@@ -399,7 +399,7 @@ p.statement { text-wrap: pretty; }
 .site-footer__tag { font-size: clamp(1.25rem, 1rem + .8vw, 1.75rem); font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
 .footer__mark.ascii--detail {
   width: 8rem; height: auto; place-items: start;
-  color: var(--accent);
+  color: var(--azul);
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
 }
@@ -436,7 +436,7 @@ p.statement { text-wrap: pretty; }
 .cform label { font-size: .9375rem; font-weight: 500; }
 .cform label span { color: var(--dim); font-weight: 400; }
 .cform input, .cform textarea {
-  width: 100%; padding: .85rem 1rem; border: 1px solid rgba(255, 255, 255, .16); border-radius: 2px;
+  width: 100%; padding: .85rem 1rem; border: 1px solid rgba(23, 20, 15, .22); border-radius: 2px;
   background: var(--bg); color: var(--ink); font: 1rem/1.4 var(--font);
 }
 .cform textarea { resize: vertical; min-height: 8rem; }
@@ -470,7 +470,7 @@ p.statement { text-wrap: pretty; }
   }
   .hero__actions .text-link {
     display: flex; align-items: center; padding: 0; border-radius: 10px;
-    background: var(--surface); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+    background: var(--surface); box-shadow: inset 0 0 0 1px rgba(23,20,15,.2);
   }
   .hero__actions .text-link::before { display: none; }
 }
@@ -547,7 +547,7 @@ p.statement { text-wrap: pretty; }
 .calc-head { padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 3.5rem); display: grid; justify-items: center; text-align: center; }
 .calc-head__name {
   display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1.25rem;
-  padding: .4rem .9rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(125, 155, 224, .45);
+  padding: .4rem .9rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(44, 79, 158, .4);
   font-family: var(--mono); font-size: .8125rem; letter-spacing: .04em; color: var(--azul);
 }
 .calc-head__name::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: var(--azul); }
@@ -592,12 +592,12 @@ p.statement { text-wrap: pretty; }
   height: 2.75rem; padding: 0 3.4rem 0 .75rem;
   transition: border-color .2s;
   background: var(--bg); color: var(--ink);
-  border: 1px solid rgba(239, 236, 228, .18); border-radius: 2px;
+  border: 1px solid rgba(23, 20, 15, .22); border-radius: 2px;
   font: 500 1rem/1 var(--font);
   text-align: right;
 }
 .field__input--wide input[type="text"] { padding-right: 4.9rem; }
-@media (hover: hover) { .field input[type="text"]:hover { border-color: rgba(239, 236, 228, .32); } }
+@media (hover: hover) { .field input[type="text"]:hover { border-color: rgba(23, 20, 15, .4); } }
 .field input[type="text"]:focus-visible { outline-offset: 1px; border-color: var(--ink); }
 .field input[type="range"] {
   flex: 1; min-width: 0; height: 2.75rem; margin: 0;
@@ -609,10 +609,10 @@ p.statement { text-wrap: pretty; }
 .field input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px;
   border-radius: 50%; background: var(--ink); border: 0;
-  box-shadow: 0 0 0 0 rgba(245,245,244,.18); transition: box-shadow .2s;
+  box-shadow: 0 0 0 0 rgba(23,20,15,.16); transition: box-shadow .2s;
 }
-.field input[type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(245,245,244,.12); }
-@media (hover: hover) { .field input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(245,245,244,.12); } }
+.field input[type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(23,20,15,.1); }
+@media (hover: hover) { .field input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(23,20,15,.1); } }
 .field input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 0; }
 .field--more summary {
   display: flex; align-items: center; gap: .6rem; min-height: 2.75rem;
@@ -659,7 +659,7 @@ p.statement { text-wrap: pretty; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
   padding: .9rem var(--pad) calc(.9rem + env(safe-area-inset-bottom));
-  background: rgba(18,19,19,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(248,245,239,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
   transform: translateY(110%); transition: transform .35s var(--ease-out);
 }
