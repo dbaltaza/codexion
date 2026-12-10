@@ -67,6 +67,8 @@ As ruas da Fig. 3 vêm do OpenStreetMap (`assets/ruas-graca.json`, gerado por
 `scripts/extract-streets.mjs` a partir da API oficial). A atribuição «© OpenStreetMap contributors»
 está no rodapé e é obrigatória pela licença ODbL: não a tire enquanto o mapa estiver na página.
 
+Os cartões de «O que se pode automatizar» (`data-ascii-glyph`) desenham em caracteres o SVG que trazem dentro: o azulejo, o arco e o símbolo do setor, sobre o azul `--azul-fundo`. Sem JS, mostra-se o próprio SVG.
+
 Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado, sem entradas animadas.
 
 Paleta (em `src/styles.css`): fundo calcário `#f1ece2`, cartões `#f8f5ef`, tinta `#17140f`, cinzentos

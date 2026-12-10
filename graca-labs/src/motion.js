@@ -14,8 +14,11 @@
   const root = document.documentElement;
   const ready = new Promise(resolve => {
     if (!root.classList.contains('is-loading')) return resolve();
-    const loader = document.querySelector('.loader'), fill = loader?.querySelector('.loader__fill');
-    const set = p => fill?.style.setProperty('--p', p);
+    const loader = document.querySelector('.loader'), fill = loader.querySelector('.loader__fill');
+    // enquanto o ecrã de entrada tapa a página, o foco não pode ir parar por baixo dele
+    const behind = [...document.body.children].filter(el => el !== loader);
+    behind.forEach(el => { el.inert = true; });
+    const set = p => fill.style.setProperty('--p', p);
     requestAnimationFrame(() => set(.35));
     const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
@@ -25,6 +28,7 @@
       setTimeout(() => {
         loader.classList.add('is-leaving');
         root.classList.remove('is-loading');
+        behind.forEach(el => { el.inert = false; });
         try { sessionStorage.setItem('graca-aberto', '1'); } catch {}
         resolve();
         setTimeout(() => loader.remove(), 600);
@@ -419,7 +423,6 @@
       s = Math.min(1, Math.max(0, s));
       let active = 0, best = Infinity;
       c.forEach((y, i) => { const d = Math.abs(y - mid); if (d < best) { best = d; active = i; } });
-      this.steps.forEach((li, i) => li.classList.toggle('is-active', i === active));
       if (calm) s = active / (this.steps.length - 1);   // sem movimento contínuo: salta de escala em escala
       this.s = s;
       this.render(performance.now());
@@ -483,6 +486,35 @@
   ZoomMap.prototype.layout = AsciiMap.prototype.layout;
   ZoomMap.prototype.drawMark = AsciiMap.prototype.drawMark;
 
+  // ---- cartões dos exemplos: o azulejo, o arco e o símbolo do SVG, em caracteres --
+  class Glyph extends Ascii {
+    constructor(el) {
+      super(el);
+      this.shimmer = .05;
+      // pinta o SVG do cartão a claro sobre preto: azulejo ténue, arco vazio, símbolo cheio
+      const svg = el.querySelector('svg').cloneNode(true);
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svg.setAttribute('viewBox', '16 30 128 160');           // aproxima o arco e o símbolo
+      svg.setAttribute('width', 560); svg.setAttribute('height', 700);
+      svg.setAttribute('style', 'color:#808080');
+      svg.insertAdjacentHTML('afterbegin', '<style>.ind__arch{fill:#000}.ind__glyph{stroke:#fff;stroke-width:5}</style>');
+      const img = new Image();
+      img.onload = () => { this.img = img; this.layout(); this.observe(); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
+    }
+    layout() {
+      const box = this.el.getBoundingClientRect();
+      if (!box.width) return;
+      const font = 9, cols = Math.floor(box.width / (font * CELL)), rows = Math.floor(box.height / font);
+      this.sample(cols, rows, (g, w, h) => {                   // cobre o cartão sem deformar
+        const k = Math.max(w / this.img.width, h / this.img.height);
+        g.drawImage(this.img, (w - this.img.width * k) / 2, (h - this.img.height * k) / 2, this.img.width * k, this.img.height * k);
+      });
+      this.out.style.fontSize = font + 'px';
+      this.draw(0);
+    }
+  }
+
   let items = [];
   fontsReady.then(() => {
     measure();
@@ -490,6 +522,7 @@
       ...[...document.querySelectorAll('[data-ascii]')].map(el => new Engraving(el)),
       ...[...document.querySelectorAll('[data-ascii-map]')].map(el => new AsciiMap(el)),
       ...[...document.querySelectorAll('[data-zoom]')].map(el => new ZoomMap(el)),
+      ...[...document.querySelectorAll('[data-ascii-glyph]')].map(el => new Glyph(el)),
     ];
   });
 
@@ -498,7 +531,7 @@
   try { paused = localStorage.getItem('graca-motion') === 'off'; } catch {}
   const toggle = document.getElementById('motion-toggle');
   if (toggle && !calm) {
-    const label = () => { toggle.setAttribute('aria-pressed', String(paused)); toggle.textContent = paused ? (EN ? 'Resume animation' : 'Retomar animação') : (EN ? 'Pause animation' : 'Pausar animação'); };
+    const label = () => { toggle.textContent = paused ? (EN ? 'Resume animation' : 'Retomar animação') : (EN ? 'Pause animation' : 'Pausar animação'); };
     toggle.hidden = false; label(); document.documentElement.classList.toggle('motion-off', paused);
     toggle.addEventListener('click', () => {
       paused = !paused; label(); document.documentElement.classList.toggle('motion-off', paused);

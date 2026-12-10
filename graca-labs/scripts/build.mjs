@@ -53,7 +53,7 @@ const pages = [
 
 function contactBlock(copy) {
   const links = `
-            ${booking ? `<p><a href="${booking}">${copy.book} <span aria-hidden="true">→</span></a></p>` : ''}
+            ${booking ? `<p><a href="${booking}">${copy.book}</a></p>` : ''}
             ${safeAddress ? `<p>${endpoint ? copy.fallback + ' ' : ''}<a href="mailto:${safeAddress}">${safeAddress}</a></p>` : ''}`;
 
   if (!endpoint) {
@@ -70,7 +70,7 @@ function contactBlock(copy) {
               <div class="cform__field"><label for="f-msg">${copy.message}</label><textarea id="f-msg" name="message" rows="5" placeholder="${copy.messageExample}" maxlength="2000" required></textarea></div>
               <p class="cform__hint" id="cform-estimate" hidden></p>
               <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
-              <button class="button cform__send" type="submit">${copy.submit} <span aria-hidden="true">→</span></button>
+              <button class="button cform__send" type="submit">${copy.submit}</button>
             </fieldset>
             <div class="cform__links">
               <p class="cform__status" id="cform-status" role="status" tabindex="-1"></p>

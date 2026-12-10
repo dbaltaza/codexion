@@ -11,7 +11,7 @@ const { chromium } = loadPlaywright();
 const browser = await chromium.launch();
 const problems = [];
 
-for (const pageName of ['', 'calculadora.html', 'contacto.html', 'en/index.html', 'en/calculator.html', 'en/contact.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+for (const pageName of ['', 'calculadora.html', 'contacto.html', 'en/index.html', 'en/calculator.html', 'en/contact.html', 'privacidade.html', 'en/privacy.html']) for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.addInitScript(() => sessionStorage.setItem('graca-aberto', '1'));
   await page.goto(url + pageName);

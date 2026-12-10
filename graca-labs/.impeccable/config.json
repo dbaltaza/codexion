@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/index.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.604Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/en/index.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.630Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/calculadora.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.654Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/en/calculator.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.680Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/contacto.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.702Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/en/contact.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.725Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/privacidade.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.749Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "src/en/privacy.html"
+        ],
+        "createdAt": "2026-12-10T13:45:03.773Z",
+        "reason": "Claude: README.md documents the background as the deliberate 'calcário' (Lisbon limestone) palette #f1ece2"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "src/privacidade.html"
+        ],
+        "createdAt": "2026-12-10T13:54:11.369Z",
+        "reason": "Claude: flagged lines are sections separated by a 1px border-top divider with 2rem+ padding-block, not a bordered container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "src/en/privacy.html"
+        ],
+        "createdAt": "2026-12-10T13:54:11.390Z",
+        "reason": "Claude: flagged lines are sections separated by a 1px border-top divider with 2rem+ padding-block, not a bordered container"
+      }
+    ]
+  }
+}

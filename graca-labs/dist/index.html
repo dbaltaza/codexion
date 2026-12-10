@@ -62,10 +62,11 @@
         <h1 id="hero-title"><span>Deixe de pagar à equipa</span><br> <span>para copiar e colar.</span></h1>
         <p class="lede">Criamos automações privadas com IA para alojamento, clínicas e equipas administrativas. Piloto em produção em 14 dias.</p>
         <div class="hero__actions">
-          <a class="button" href="contacto.html">Pedir auditoria de 15 min <span aria-hidden="true">↗</span></a>
+          <a class="button" href="contacto.html">Pedir auditoria de 15 min</a>
           <a class="text-link" href="#exemplos">Ver exemplos</a>
         </div>
       </div>
+      <button type="button" class="motion-toggle hero__pause" id="motion-toggle" hidden>Pausar animação</button>
     </section>
 
     <section class="frame studio" id="estudio" aria-labelledby="estudio-title">
@@ -87,17 +88,17 @@
         </div>
         <ol class="zoom__steps">
           <li data-step="0">
-            <p class="zoom__when">01 / Auditoria gratuita · 15 minutos</p>
+            <p class="zoom__when">Auditoria gratuita de 15 minutos</p>
             <h3>Identificar</h3>
             <p>Mapeamos a tarefa, as ferramentas envolvidas e as horas que a equipa pode recuperar.</p>
           </li>
           <li data-step="1">
-            <p class="zoom__when">02 / Piloto · 14 dias</p>
+            <p class="zoom__when">Piloto de 14 dias</p>
             <h3>Construir e implementar</h3>
             <p>Testamos um fluxo privado e ligamo-lo às ferramentas que já usa, como WhatsApp, HubSpot, a agenda ou o ERP.</p>
           </li>
           <li data-step="2">
-            <p class="zoom__when">03 / Acompanhamento mensal</p>
+            <p class="zoom__when">Acompanhamento mensal</p>
             <h3>Manter e ampliar</h3>
             <p>Uma mensalidade fixa cobre alojamento, monitorização e melhorias. Aumentamos o âmbito quando o primeiro fluxo justificar o investimento.</p>
           </li>
@@ -133,35 +134,47 @@
 
     <section class="frame examples" id="exemplos" aria-labelledby="exemplos-title">
       <div class="examples__inner" data-reveal>
-        <div class="examples__head">
-          <h2 id="exemplos-title">O que se pode automatizar</h2>
-          <div class="examples__nav">
-            <button type="button" class="arrow" data-dir="-1" aria-label="Anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button type="button" class="arrow" data-dir="1" aria-label="Seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
-        </div>
-        <ul class="ind-track" data-carousel tabindex="0" aria-label="Exemplos por setor">
+        <h2 id="exemplos-title">O que se pode automatizar</h2>
+        <ul class="ind-track" data-carousel tabindex="0" aria-label="Exemplos">
           <li class="ind">
-            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t0)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="80" r="16" /><path d="M72 80h48M104 80v14M118 80v10" /></g></svg>
-            <h3>Alojamento local e hotéis boutique</h3>
+            <div class="ind__card">
+              <div class="ind__art ascii" data-ascii-glyph><svg class="ind__svg" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t0)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="80" r="16" /><path d="M72 80h48M104 80v14M118 80v10" /></g></svg><pre class="ascii__out" aria-hidden="true"></pre></div>
+              <h3 class="ind__title">Alojamento local e hotéis boutique</h3>
+            </div>
             <p><span class="ind__lead">Apoio a hóspedes 24 horas por dia.</span> O agente responde no WhatsApp e na Airbnb, aciona equipas de limpeza e manutenção e prepara os registos de check-in para o SIBA/AIMA. No piloto, medimos quanto tempo de apoio a hóspedes o fluxo poupa.</p>
           </li>
           <li class="ind">
-            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t1" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t1)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 62h20v20h20v20H90v20H70v-20H50V82h20z" /></g></svg>
-            <h3>Clínicas e consultórios privados</h3>
+            <div class="ind__card">
+              <div class="ind__art ascii" data-ascii-glyph><svg class="ind__svg" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t1" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t1)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 62h20v20h20v20H90v20H70v-20H50V82h20z" /></g></svg><pre class="ascii__out" aria-hidden="true"></pre></div>
+              <h3 class="ind__title">Clínicas e consultórios privados</h3>
+            </div>
             <p><span class="ind__lead">Menos chamadas perdidas e faltas às consultas.</span> O agente atende chamadas e mensagens de WhatsApp a qualquer hora, recolhe os dados necessários para a marcação, atualiza a agenda e contacta quem faltou. Um procedimento recuperado pode cobrir a mensalidade.</p>
           </li>
           <li class="ind">
-            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t2)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 104l34-34 34 34M56 98v26h48V98M74 124v-16h12v16" /></g></svg>
-            <h3>Imobiliário e contabilidade</h3>
+            <div class="ind__card">
+              <div class="ind__art ascii" data-ascii-glyph><svg class="ind__svg" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t2)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 104l34-34 34 34M56 98v26h48V98M74 124v-16h12v16" /></g></svg><pre class="ascii__out" aria-hidden="true"></pre></div>
+              <h3 class="ind__title">Imobiliário e contabilidade</h3>
+            </div>
             <p><span class="ind__lead">Dos documentos ao sistema de gestão.</span> Extraímos dados de PDFs, faturas e contratos, pedimos os documentos em falta e sincronizamos os registos validados com o ERP ou CRM.</p>
           </li>
           <li class="ind">
-            <svg class="ind__art" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t3" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t3)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80h72M98 64l18 16-18 16" /><circle cx="44" cy="80" r="7" /></g></svg>
-            <h3>Como funciona um fluxo na prática?</h3>
+            <div class="ind__card">
+              <div class="ind__art ascii" data-ascii-glyph><svg class="ind__svg" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><defs><pattern id="t3" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M16 2l14 14-14 14L2 16z M16 9l7 7-7 7-7-7z" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="0" r="4" fill="none" stroke="currentColor"/><circle cx="0" cy="32" r="4" fill="none" stroke="currentColor"/><circle cx="32" cy="32" r="4" fill="none" stroke="currentColor"/></pattern></defs><rect width="160" height="200" fill="url(#t3)"/><path class="ind__arch" d="M24 200V96a56 56 0 0 1 112 0v104z"/><g class="ind__glyph" transform="translate(0 20)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80h72M98 64l18 16-18 16" /><circle cx="44" cy="80" r="7" /></g></svg><pre class="ascii__out" aria-hidden="true"></pre></div>
+              <h3 class="ind__title">Como funciona um fluxo na prática?</h3>
+            </div>
             <p><span class="ind__lead">Mensagem de WhatsApp → agente privado → agenda atualizada.</span> Um hóspede avisa que chega às 20h. O agente encontra a reserva, atualiza a hora de chegada e avisa a equipa. Se não conseguir confirmar a reserva, encaminha a mensagem para uma pessoa.</p>
           </li>
         </ul>
+        <div class="examples__nav">
+          <button type="button" class="arrow" data-dir="-1" aria-label="Anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="arrow" data-dir="1" aria-label="Seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <dl class="stats">
+          <div><dt>Fundada em</dt><dd>2026</dd></div>
+          <div><dt>Primeira auditoria, gratuita</dt><dd>15 min</dd></div>
+          <div><dt>Do arranque ao piloto em produção</dt><dd>14 dias</dd></div>
+          <div><dt>Onde correm os fluxos</dt><dd>UE</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -171,8 +184,8 @@
           <h2 id="custo-title">Quanto custa não automatizar?</h2>
         </div>
         <div class="cost__side">
-          <p>Uma estimativa do dinheiro que vai, todos os meses, para tarefas que podiam ser automáticas. Leva um minuto.</p>
-          <a class="button" href="calculadora.html">Fazer as contas <span aria-hidden="true">→</span></a>
+          <p>O Taxímetro estima o dinheiro que vai, todos os meses, para tarefas que podiam ser automáticas. Leva um minuto.</p>
+          <a class="button" href="calculadora.html">Fazer as contas</a>
         </div>
       </div>
     </section>
@@ -182,32 +195,31 @@
   <section class="closing" aria-labelledby="fecho-title">
     <div class="frame closing__inner">
       <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Em Lisboa são <time class="lisboa-hora">—</time></p>
-      <h2 id="fecho-title" class="closing__title">Qual é a primeira tarefa que quer automatizar?</h2>
-      <p class="closing__sub">Sem compromissos de seis meses. Comece por um fluxo que se pague a si próprio.</p>
+      <div class="closing__text">
+        <h2 id="fecho-title" class="closing__title">Qual é a primeira tarefa que quer automatizar?</h2>
+        <p class="closing__sub">Sem compromissos de seis meses. Comece por um fluxo que se pague a si próprio.</p>
+      </div>
       <div class="closing__actions">
-        <a class="button" href="contacto.html">Pedir auditoria de 15 min <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="calculadora.html">Fazer as contas primeiro</a>
+        <a class="button button--quiet" href="calculadora.html">Fazer as contas primeiro</a>
+        <a class="button" href="contacto.html">Pedir auditoria de 15 min</a>
       </div>
     </div>
   </section>
 
   <footer class="site-footer">
     <div class="frame site-footer__row">
-      <div class="site-footer__sign">
-        <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
-          <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
-          <pre class="ascii__out" aria-hidden="true"></pre>
-        </figure>
-        <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
-      </div>
+      <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
+      <figure class="ascii ascii--detail footer__mark" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+        <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740" alt="">
+        <pre class="ascii__out" aria-hidden="true"></pre>
+      </figure>
       <nav class="site-footer__nav" aria-label="Rodapé">
         <a href="#estudio">Estúdio</a><a href="calculadora.html">Taxímetro</a><a href="contacto.html">Contacto</a><a href="mailto:hello@gracalabs.com">Email</a><a href="privacidade.html">Privacidade</a>
       </nav>
     </div>
     <div class="frame site-footer__base">
-      <p>Graça Labs · Lisboa · desde 2026</p>
+      <p>Graça Labs, em Lisboa desde 2026</p>
       <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
-      <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false" hidden>Pausar animação</button>
       <p class="site-footer__credit">Mapas: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> e Natural Earth.</p>
     </div>
   </footer>
