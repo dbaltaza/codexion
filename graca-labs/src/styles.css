@@ -265,9 +265,8 @@ p.statement__rest {
   .example__icon, .example::details-content { transition: none; }
   .example[open] .example__body { animation: none; }
 }
-.examples__pilot { grid-column: 6 / -1; color: var(--muted); max-width: 40rem; }
 @media (max-width: 59.99em) {
-  .examples h2, .examples__list, .examples__pilot { grid-column: 1 / -1; }
+  .examples h2, .examples__list { grid-column: 1 / -1; }
 }
 
 .ascii--detail {
@@ -385,9 +384,9 @@ p.statement__rest {
 
 
 /* passos e listas do contacto */
-.talk__steps, .talk__list { list-style: none; margin-top: 1rem; }
-.talk__steps li, .talk__list li { padding: .9rem 0; border-top: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.45; }
-.talk__steps li:last-child, .talk__list li:last-child { border-bottom: 1px solid var(--line); }
+.talk__steps { list-style: none; margin-top: 1rem; }
+.talk__steps li { padding: .9rem 0; border-top: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.45; }
+.talk__steps li:last-child { border-bottom: 1px solid var(--line); }
 .talk__steps li { display: grid; grid-template-columns: 2rem 1fr; color: var(--muted); }
 .talk__steps strong { color: var(--ink); font-weight: 500; }
 .talk__n { font-size: .875rem; color: var(--dim); padding-top: .15em; }
@@ -406,8 +405,6 @@ p.statement__rest {
 }
 .closing__sub { margin-top: 1.25rem; max-width: 40ch; color: var(--muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.3rem); }
 .closing__actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.75rem; }
-.button--ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(23, 20, 15, .2); }
-@media (hover: hover) { .button--ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
 
 /* Rodapé: o emblema e a frase à esquerda, os links à direita; por baixo, o nome e as coordenadas */
 .site-footer { border-top: 1px solid rgba(23, 20, 15, .14); font-size: .875rem; color: var(--muted); }
@@ -472,8 +469,6 @@ p.statement__rest {
 .cform__status { color: var(--ink); }
 .contact-pending .cform__links { margin-top: 1rem; }
 .cform__title { font-size: clamp(1.25rem, 1rem + .9vw, 1.75rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
-.cform__text { color: var(--muted); max-width: 42ch; }
-.cform__k { margin-top: 1rem; font-size: .9375rem; color: var(--muted); }
 .cfacts { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-top: 0; }
 .cfacts div { padding: clamp(1.5rem, 3vw, 2.5rem); border-left: 1px solid var(--line); }
 .cfacts div:first-child { border-left: 0; }
@@ -769,8 +764,6 @@ p.statement__rest {
 /* Taxímetro: nota de exemplo por cima do resultado */
 .calc__example { margin-bottom: 1rem; padding: .5rem .8rem; border-radius: 8px; background: rgba(44, 79, 158, .08); color: var(--azul); font-size: .875rem; }
 .calc__example[hidden] { display: none; }
-/* contacto: a nota do email depois da lista, mais pequena */
-.cform__note { margin-top: 1.5rem; max-width: 46ch; font-size: .875rem; color: var(--dim); }
 
 /* ao abrir, só o hero se vê: ocupa o ecrã inteiro abaixo da barra; o texto do Estúdio fica para o scroll */
 .hero { min-height: calc(100svh - 4.25rem); align-content: center; }

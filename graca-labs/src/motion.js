@@ -1,13 +1,13 @@
 // Graça Labs — desenhos em ASCII (gravura e mapas) e entradas ao fazer scroll.
 // Sem este ficheiro, a página mostra a gravura normal e todo o texto.
 (() => {
-  const RAMP = ' .:-=+*LG#%@';
+  const RAMP = ' .:-=+*LG#%@';             // do mais claro ao mais denso; G e L de Graça Labs
   const EN = document.documentElement.lang.startsWith('en');
   // os ficheiros de dados resolvem-se a partir deste script, para funcionar também em /en/
-  const BASE = new URL('.', document.currentScript?.src || location.href);            // do mais claro ao mais denso; G e L de Graça Labs
+  const BASE = new URL('.', document.currentScript?.src || location.href);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let CELL = 0.6;
-  const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos                         // largura/altura de um carácter; medido abaixo
+  let CELL = 0.6;                         // largura/altura de um carácter; medido abaixo
+  const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos
 
   // ---- entrada suave -------------------------------------------------------
   // fica até as letras e as imagens estarem prontas (no mínimo 0,9 s, no máximo 2,6 s)
