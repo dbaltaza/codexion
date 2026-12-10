@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The Meter · What not automating costs · Graça Labs</title>
+  <title>The Meter · What manual work costs you · Graça Labs</title>
   <meta name="description" content="Estimate how much your team spends each year on repetitive tasks that could be automatic, and what waiting costs.">
   <meta name="theme-color" content="#f1ece2">
   <meta name="color-scheme" content="light">
@@ -13,6 +13,7 @@
   </script>
   <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/young-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
   <script src="../calc.js" defer></script>
@@ -47,7 +48,7 @@
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
       <p class="calc-head__name">The Meter</p>
-      <h1 id="calc-title">What does not automating cost?</h1>
+      <h1 id="calc-title">What is manual work costing you?</h1>
       <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in, checking, forwarding) and see what that costs per year.</p>
     </section>
 
@@ -76,17 +77,17 @@
           </div>
         </div>
         <div class="field">
-          <label for="auto">Share that could be automatic (%)</label>
+          <label for="auto">Share that could be automated (%)</label>
           <p class="field__hint">It’s rarely all of it. If you’re not sure, start with half.</p>
           <div class="field__row">
-            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Share that could be automatic (%)">
+            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Share that could be automated (%)">
             <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
           </div>
         </div>
         <details class="field field--more">
           <summary>More assumptions</summary>
           <label for="semanas">Working weeks per year</label>
-          <p class="field__hint">52 weeks minus holidays and bank holidays.</p>
+          <p class="field__hint">52 weeks minus leave and public holidays.</p>
           <div class="field__row">
             <span class="field__input"><input type="text" id="semanas" name="semanas" min="1" max="52" step="1" value="45" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">wk</span></span>
           </div>
@@ -117,7 +118,7 @@
 
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">
-        <h2 id="wait-title">Every month without automating adds <span id="r-mes2">—</span>.</h2>
+        <h2 id="wait-title">Every month you wait adds <span id="r-mes2">—</span>.</h2>
         <pre class="bars" id="bars" aria-hidden="true"></pre>
         <table class="wait__table">
           <caption class="sr-only">Accumulated cost by waiting time</caption>
@@ -132,7 +133,7 @@
         <h2 id="method-title" class="label">How we calculate it</h2>
         <p><code>people × hours per week × automatable share × weeks per year</code> gives the hours per year.
           Times the hourly cost gives the cost per year. “Equivalent to” divides the hours by 40 hours × weeks per year.</p>
-        <p>It’s an estimate of paid time that goes into automatable work, not a promise of savings:
+        <p>It’s an estimate of paid time spent on work that could be automated, not a promise of savings:
           automating has its own costs and not every freed hour turns into money. It helps you decide whether it’s worth a closer look.</p>
       </div>
     </section>

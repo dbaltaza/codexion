@@ -26,6 +26,16 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@font-face {
+  font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/young-serif-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/young-serif-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root {
   --bg: #f1ece2;                                   /* calcário: a pedra clara de Lisboa */
   --surface: #f8f5ef;
@@ -39,6 +49,7 @@
   --line: rgba(23, 20, 15, 0.12);
 
   --font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: "Young Serif", Georgia, "Times New Roman", serif;   /* só nos títulos grandes, como os letreiros das lojas antigas */
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --frame: 90rem;                                  /* ~1440 px */
   --pad: clamp(1.25rem, 4.5vw, 4.5rem);
@@ -164,7 +175,7 @@ p.statement { text-wrap: pretty; }
 @media (hover: hover) { .motion-toggle:hover { color: var(--ink); } }
 .motion-toggle[hidden] { display: none; }
 .hero__art {
-  width: min(78rem, 100%, calc((100svh - 18.5rem) * 1.45)); color: var(--azul);   /* a gravura pintada a azul, como um azulejo */
+  width: min(72rem, 100%, calc((100svh - 23rem) * 1.45)); color: var(--azul);   /* a gravura pintada a azul, como um azulejo */
   -webkit-mask-image: radial-gradient(62% 90% at 50% 30%, #000 50%, transparent 78%);
   mask-image: radial-gradient(62% 90% at 50% 30%, #000 50%, transparent 78%);
 }
@@ -700,3 +711,11 @@ p.statement { text-wrap: pretty; }
   .calc__result { border-left: 0; border-top: 1px solid var(--line); margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
   .ticker { padding-top: 2rem; }
 }
+
+/* ---------- Títulos grandes em serifa ------------------------------------- */
+.hero h1, .statement:not(p), .zoom__steps h3, .build h2, .examples h2, #custo-title,
+.closing__title, .cpage h1, .calc-head h1, .wait h2, .tile__k, .cform__title {
+  font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em;
+}
+.hero h1 { font-size: clamp(2.1rem, .9rem + 4vw, 4.6rem); letter-spacing: -0.03em; line-height: 1.04; }
+.closing__title, .cpage h1 { letter-spacing: -0.03em; line-height: 1; }
