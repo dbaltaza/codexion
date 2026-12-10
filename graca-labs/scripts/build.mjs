@@ -26,14 +26,13 @@ const block = valid
           </form>
           <script src="contact.js" defer></script>`
   : `<div class="cform cform--pending contact-pending">
-            <p class="cform__title">O formulário chega em breve.</p>
-            <p class="cform__text">Ainda não temos um email público para onde enviar mensagens, e não pomos aqui um formulário que não envia. Quando houver, aparece neste sítio.</p>
-            <p class="cform__k">Para a primeira conversa, ajuda ter à mão</p>
+            <p class="cform__title">Para a primeira conversa, ajuda ter à mão</p>
             <ul class="talk__list">
               <li>Que tarefa se repete, e quem a faz</li>
               <li>Quantas horas leva por semana</li>
               <li>Em que sistemas estão os dados</li>
             </ul>
+            <p class="cform__note">O formulário de contacto chega em breve: ainda não temos um email público, e não pomos aqui um formulário que não envia.</p>
           </div>
           <!-- falta o email em site.config.json; npm run check -- --release falha até existir -->`;
 
@@ -49,14 +48,13 @@ const blockEn = valid
           </form>
           <script src="../contact.js" defer></script>`
   : `<div class="cform cform--pending contact-pending">
-            <p class="cform__title">The form is coming soon.</p>
-            <p class="cform__text">We don’t have a public email address to send messages to yet, and we won’t put up a form that doesn’t send. When we do, it will appear right here.</p>
-            <p class="cform__k">For a first conversation, it helps to have</p>
+            <p class="cform__title">For a first conversation, it helps to have</p>
             <ul class="talk__list">
               <li>Which task repeats, and who does it</li>
               <li>How many hours it takes each week</li>
               <li>Which systems hold the data</li>
             </ul>
+            <p class="cform__note">The contact form is coming soon: we don’t have a public email address yet, and we won’t put up a form that doesn’t send.</p>
           </div>`;
 
 rmSync(dist, { recursive: true, force: true });

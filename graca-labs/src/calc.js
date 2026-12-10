@@ -59,6 +59,10 @@
   }
   $('semanas').addEventListener('input', update);
   $('calc').addEventListener('submit', e => e.preventDefault());
+  // a nota de exemplo sai assim que a pessoa mexe num valor
+  const ex = $('r-example');
+  const used = () => { if (ex) ex.hidden = true; };
+  $('calc').addEventListener('input', used, { once: true });
 
   // repor os valores de origem
   $('reset').addEventListener('click', () => {

@@ -71,7 +71,7 @@ Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado
 Paleta (em `src/styles.css`): fundo calcário `#f1ece2`, cartões `#f8f5ef`, tinta `#17140f`, cinzentos
 `#57503f` e `#6c6454`, filetes `rgba(23,20,15,.12)` e um único acento, o azul de azulejo `#2c4f9e`
 (gravura do topo, foco, marcas do mapa). Motivos próprios: a calçada em "mar largo", o zoom de Portugal
-à Igreja da Graça e o Taxímetro. Tipografia: Young Serif nos títulos grandes, Schibsted Grotesk no texto e IBM Plex Mono nos dados (OFL, Google Fonts; ficheiros em `assets/fonts/`, servidas localmente, sem pedidos externos). No hero, a gravura revela-se ao carregar, as árvores balançam, uma faixa de luz passa e as torres soltam ondas de 5 em 5 s; o cursor acende e baralha os caracteres e a gravura acompanha o rato e o scroll.
+à Igreja da Graça e o Taxímetro. Tipografia: uma só letra, Merriweather (a do logótipo), em títulos e texto; IBM Plex Mono só nos desenhos em ASCII (OFL, Google Fonts; ficheiros em `assets/fonts/`, servidas localmente, sem pedidos externos). No hero, a gravura revela-se ao carregar, as árvores balançam, uma faixa de luz passa e as torres soltam ondas de 5 em 5 s; o cursor acende e baralha os caracteres e a gravura acompanha o rato e o scroll.
 
 Os scripts de verificação servem `dist/` por HTTP local, porque o canvas não pode ler a imagem em `file://`.
 Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em vez do ASCII: usar `npm run preview`.

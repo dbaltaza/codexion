@@ -11,9 +11,8 @@
     // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
     (d => { d.classList.add('js'); try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
   </script>
-  <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/merriweather-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/young-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
   <script src="../calc.js" defer></script>
@@ -49,7 +48,7 @@
     <section class="frame calc-head" aria-labelledby="calc-title">
       <p class="calc-head__name">The Meter</p>
       <h1 id="calc-title">What is manual work costing you?</h1>
-      <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in, checking, forwarding) and see what that costs per year.</p>
+      <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in forms, checking, forwarding) and see what that costs per year.</p>
     </section>
 
     <section class="frame calc" aria-label="Calculator">
@@ -62,17 +61,17 @@
           </div>
         </div>
         <div class="field">
-          <label for="horas">Hours per week, per person, on repetitive tasks</label>
+          <label for="horas">Hours per person per week on repetitive tasks</label>
           <div class="field__row">
-            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Hours per week, per person, on repetitive tasks">
+            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Hours per person per week on repetitive tasks">
             <span class="field__input"><input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">h</span></span>
           </div>
         </div>
         <div class="field">
-          <label for="custo">Hourly cost of one person (€)</label>
+          <label for="custo">Hourly cost per person (€)</label>
           <p class="field__hint">Salary plus employer costs, divided by hours worked.</p>
           <div class="field__row">
-            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Hourly cost of one person (€)">
+            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Hourly cost per person (€)">
             <span class="field__input"><input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">€/h</span></span>
           </div>
         </div>
@@ -98,6 +97,7 @@
       <div class="calc__result">
         <p class="sr-only" role="status" id="r-status"></p>
         <div class="calc__result-in">
+        <p class="calc__example" id="r-example">An example with typical values. Adjust the fields to your team.</p>
         <p class="label">Cost per year</p>
         <p class="big" id="r-ano">—</p>
         <dl class="facts">
@@ -142,7 +142,7 @@
 
   <section class="closing" aria-labelledby="fecho-title">
     <div class="frame closing__inner">
-      <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>In Lisbon it is <time class="lisboa-hora">—</time></p>
+      <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Lisbon time <time class="lisboa-hora">—</time></p>
       <h2 id="fecho-title" class="closing__title">Want to see this with real numbers?</h2>
       <p class="closing__sub">We look at your team’s processes and tell you where automation pays off.</p>
       <div class="closing__actions">
