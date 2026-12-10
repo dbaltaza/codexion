@@ -1,0 +1,8 @@
+# Só é preciso o que o build usa: src/, assets/, scripts/build.mjs, site.config.json
+film/
+screenshots/
+reference/
+test/
+.impeccable/
+HANDOFF.md
+node_modules/
