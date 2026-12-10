@@ -10,6 +10,7 @@ Precisa de Node 18 ou mais recente. Não há dependências para instalar.
 ```sh
 npm run preview        # constrói para dist/ e serve em http://localhost:4321
 npm run build          # só constrói dist/ (é esta a pasta a publicar)
+npm test                # testes da conta do Taxímetro (src/calc-core.js), sem browser
 npm run check          # verifica a página a 360–1920 px (precisa de Playwright)
 npm run check:release  # o mesmo, mas falha se faltar o endpoint Formspree
 npm run screenshots    # capturas a 1440 px e 390 px em screenshots/

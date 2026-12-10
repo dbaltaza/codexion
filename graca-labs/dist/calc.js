@@ -1,5 +1,6 @@
 // Calculadora: custo anual de tarefas repetitivas que podiam ser automáticas.
 (() => {
+  const { LIMITES, lerCampo, calcular, barras: calcularBarras, acumuladoAno } = globalThis.GracaCalc;
   const $ = id => document.getElementById(id);
   const en = document.documentElement.lang.startsWith('en');
   const LOC = en ? 'en-GB' : 'pt-PT';
@@ -32,22 +33,22 @@
 
   // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
   const last = {};
-  const parse = t => parseFloat(en ? String(t).replace(/[\s,]/g, '') : String(t).replace(/\s|\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  const lingua = en ? 'en' : 'pt';
   const show = (id, v) => id === 'pessoas' || id === 'semanas' ? String(Math.round(v)) : en ? String(v) : String(v).replace('.', ',');
   const val = id => {
-    const el = $(id), raw = parse(el.value), v = id === 'pessoas' || id === 'semanas' ? Math.round(raw) : raw;
-    if (!Number.isFinite(v)) return last[id] ?? +el.defaultValue;
-    return (last[id] = Math.min(+el.max, Math.max(+el.min, v)));
+    const { valor } = lerCampo(id, $(id).value, lingua);
+    if (valor === null) return last[id] ?? +$(id).defaultValue;
+    return (last[id] = valor);
   };
   // ao sair do campo, corrige o número e diz porquê
   const fix = id => {
-    const el = $(id), raw = parse(el.value), ok = val(id);
+    const el = $(id), ok = val(id);
     const note = el.closest('.field').querySelector('.field__error');
-    const out = !Number.isFinite(raw) || raw !== ok;
+    const out = lerCampo(id, el.value, lingua).corrigido;
     el.value = show(id, ok);
     const r = $(id + '-r'); if (r) r.value = ok;
     el.setAttribute('aria-invalid', String(out));
-    note.textContent = out ? T.range(num.format(+el.min), num.format(+el.max), show(id, ok)) : '';
+    note.textContent = out ? T.range(num.format(LIMITES[id].min), num.format(LIMITES[id].max), show(id, ok)) : '';
     update();
   };
   for (const id of inputs) {
@@ -108,10 +109,10 @@
   let year = 0, say;
 
   function update() {
-    const p = val('pessoas'), h = val('horas'), c = val('custo'), a = val('auto') / 100, w = val('semanas');
-    const hours = p * h * a * w;
-    year = hours * c;
-    const month = year / 12;
+    const { horasAno: hours, custoAno, custoMes: month, equivalenteTempoInteiro: fte } = calcular({
+      pessoas: val('pessoas'), horas: val('horas'), custo: val('custo'), auto: val('auto'), semanas: val('semanas'),
+    });
+    year = custoAno;
     $('r-ano').textContent = eur.format(year);
     $('peek-v').textContent = eur.format(year);
     // só o total anual é anunciado, e só quando os valores param de mexer
@@ -119,7 +120,6 @@
     for (const f of fields) fill($(f + '-r'));
     $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
     $('r-horas').textContent = num.format(hours) + ' h';
-    const fte = hours / (40 * w);   // uma pessoa a tempo inteiro = 40 h × semanas por ano
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? T.fte1 : T.fteN) : T.fteLow;
     // O fragmento leva a estimativa ao formulário sem a enviar ao servidor.
     const estimate = new URLSearchParams({ 'annual-hours': Math.round(hours), 'annual-cost': Math.round(year) });
@@ -131,23 +131,15 @@
 
   // barras em ASCII do custo acumulado
   function bars(month) {
-    const steps = [3, 6, 12, 24];
-    const rows = steps.map(m => [m, month * m]);
-    const max = rows.at(-1)[1] || 1;
     const width = innerWidth < 600 ? 22 : 48;
-    const lines = rows.map(([m, v]) => {
-      const len = Math.max(v > 0 ? 1 : 0, Math.round(v / max * width));
-      return `${String(m).padStart(2)} ${T.months.padEnd(6)} ${'█'.repeat(len)}${'·'.repeat(width - len)}  ${eur.format(v)}`;
-    });
-    $('bars').textContent = lines.join('\n');
-    $('wait-rows').innerHTML = rows.map(([m, v]) => `<tr><td>${m} ${T.months}</td><td>${eur.format(v)}</td></tr>`).join('');
+    const rows = calcularBarras(month, width);
+    $('bars').textContent = rows.map(r => `${String(r.meses).padStart(2)} ${T.months.padEnd(6)} ${'█'.repeat(r.cheio)}${'·'.repeat(width - r.cheio)}  ${eur.format(r.custo)}`).join('\n');
+    $('wait-rows').innerHTML = rows.map(r => `<tr><td>${r.meses} ${T.months}</td><td>${eur.format(r.custo)}</td></tr>`).join('');
   }
 
   // acumulado do ano: o custo anual repartido de 1 de janeiro (hora local) até agora
   function tick() {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1), end = new Date(now.getFullYear() + 1, 0, 1);
-    $('r-tick').textContent = eurC.format(year * (now - start) / (end - start));
+    $('r-tick').textContent = eurC.format(acumuladoAno(year, new Date()));
   }
   update();
   // o contador só corre enquanto está à vista
