@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contact · Graça Labs</title>
+  <meta name="description" content="Talk to Graça Labs, an AI automation studio in Graça, Lisbon. Tell us what work keeps repeating in your team.">
+  <meta name="theme-color" content="#0c0b09">
+  <meta name="color-scheme" content="dark">
+  <script>
+    // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
+    (d => { d.classList.add('js'); try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+  </script>
+  <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../motion.js" defer></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__in">
+      <p class="loader__mark">Graça Labs</p>
+      <span class="loader__line"><span class="loader__fill"></span></span>
+      <p class="loader__coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </div>
+  <a class="skip-link" href="#conteudo">Skip to content</a>
+
+  <header class="site-header">
+    <div class="frame site-header__inner">
+      <a class="brand" href="index.html">Graça Labs</a>
+      <nav class="site-header__nav" aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html#estudio">Studio</a></li>
+          <li><a href="calculator.html">Calculator</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__side">
+        <a class="lang" href="../contacto.html" lang="pt-PT" hreflang="pt-PT">PT</a>
+        <a class="nav__cta" href="contact.html" aria-current="page">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="frame cpage" aria-labelledby="contacto-title">
+      <div class="cpage__panel">
+        <div class="cpage__intro">
+          <p class="label">Contact</p>
+          <h1 id="contacto-title">Let’s talk.</h1>
+          <p class="cpage__lede">Tell us what work keeps repeating in your team. We reply with a pilot proposal, or tell you it isn’t worth automating.</p>
+          <ol class="talk__steps">
+            <li><span class="talk__n" aria-hidden="true">1</span><span><strong>A conversation</strong> about the process and where the hours go.</span></li>
+            <li><span class="talk__n" aria-hidden="true">2</span><span><strong>A pilot proposal</strong> for a single workflow, with what gets done and when.</span></li>
+            <li><span class="talk__n" aria-hidden="true">3</span><span><strong>The pilot</strong>, 2 to 4 weeks, with real data.</span></li>
+          </ol>
+        </div>
+        <div class="cpage__form">
+          <!-- @contact-form-en: filled in at build time from site.config.json -->
+        </div>
+      </div>
+      <dl class="cfacts">
+        <div><dt>Founded in</dt><dd>2026</dd></div>
+        <div><dt>Where we are</dt><dd>Graça, Lisbon</dd></div>
+        <div><dt>First pilot</dt><dd>2 to 4 weeks</dd></div>
+        <div><dt>Time in Lisbon</dt><dd><time class="lisboa-hora">—</time></dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame site-footer__row">
+      <div class="site-footer__sign">
+        <figure class="ascii ascii--detail footer__mark" data-ascii data-src="../assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+          <img class="ascii__fallback" src="../assets/gravura-graca.webp" width="1120" height="740" alt="">
+          <pre class="ascii__out" aria-hidden="true"></pre>
+        </figure>
+        <p class="site-footer__tag">Made in Graça, Lisbon.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">Calculator</a><a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <div class="frame site-footer__base">
+      <p>Graça Labs · Lisbon · since 2026</p>
+      <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </footer>
+</body>
+</html>

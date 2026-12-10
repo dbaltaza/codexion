@@ -1,10 +1,17 @@
 // Calculadora: custo anual de tarefas repetitivas que podiam ser automáticas.
 (() => {
   const $ = id => document.getElementById(id);
-  const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
-  const eurC = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
-  const num = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0, useGrouping: 'always' });
-  const dec = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 });
+  const en = document.documentElement.lang.startsWith('en');
+  const LOC = en ? 'en-GB' : 'pt-PT';
+  const T = en
+    ? { range: (a, b, c) => `Use a value between ${a} and ${b}. It is now ${c}.`, year: 'Cost per year', months: 'months',
+        fte1: ' full-time person', fteN: ' full-time people', fteLow: 'less than 0.1 people' }
+    : { range: (a, b, c) => `Use um valor entre ${a} e ${b}. Ficou ${c}.`, year: 'Custo por ano', months: 'meses',
+        fte1: ' pessoa a tempo inteiro', fteN: ' pessoas a tempo inteiro', fteLow: 'menos de 0,1 pessoas' };
+  const eur = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+  const eurC = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+  const num = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0, useGrouping: 'always' });
+  const dec = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fields = ['pessoas', 'horas', 'custo', 'auto'];
   const KEY = 'graca-calc-v1';
@@ -12,13 +19,13 @@
   // repor os valores da última visita, se houver
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = String(saved[k]).replace('.', ',');
+    if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
   } catch {}
 
   // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
   const last = {};
-  const parse = t => parseFloat(String(t).replace(/\s|\.(?=\d{3}\b)/g, '').replace(',', '.'));
-  const show = (id, v) => id === 'pessoas' || id === 'semanas' ? String(Math.round(v)) : String(v).replace('.', ',');
+  const parse = t => parseFloat(en ? String(t).replace(/[\s,]/g, '') : String(t).replace(/\s|\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  const show = (id, v) => id === 'pessoas' || id === 'semanas' ? String(Math.round(v)) : en ? String(v) : String(v).replace('.', ',');
   const val = id => {
     const el = $(id), raw = parse(el.value), v = id === 'pessoas' || id === 'semanas' ? Math.round(raw) : raw;
     if (!Number.isFinite(v)) return last[id] ?? +el.defaultValue;
@@ -32,7 +39,7 @@
     el.value = show(id, ok);
     const r = $(id + '-r'); if (r) r.value = ok;
     el.setAttribute('aria-invalid', String(out));
-    note.textContent = out ? `Use um valor entre ${num.format(+el.min)} e ${num.format(+el.max)}. Ficou ${show(id, ok)}.` : '';
+    note.textContent = out ? T.range(num.format(+el.min), num.format(+el.max), show(id, ok)) : '';
     update();
   };
   for (const id of [...fields, 'semanas']) {
@@ -85,12 +92,12 @@
     $('r-ano').textContent = eur.format(year);
     $('peek-v').textContent = eur.format(year);
     // só o total anual é anunciado, e só quando os valores param de mexer
-    clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `Custo por ano: ${eur.format(year)}`; }, 700);
+    clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `${T.year}: ${eur.format(year)}`; }, 700);
     for (const f of fields) fill($(f + '-r'));
     $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
     $('r-horas').textContent = num.format(hours) + ' h';
     const fte = hours / (40 * w);   // uma pessoa a tempo inteiro = 40 h × semanas por ano
-    $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? ' pessoa a tempo inteiro' : ' pessoas a tempo inteiro') : 'menos de 0,1 pessoas';
+    $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? T.fte1 : T.fteN) : T.fteLow;
     bars(month);
     try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...fields, 'semanas'].map(k => [k, val(k)])))); } catch {}
   }
@@ -103,10 +110,10 @@
     const width = innerWidth < 600 ? 22 : 48;
     const lines = rows.map(([m, v]) => {
       const len = Math.max(v > 0 ? 1 : 0, Math.round(v / max * width));
-      return `${String(m).padStart(2)} meses  ${'█'.repeat(len)}${'·'.repeat(width - len)}  ${eur.format(v)}`;
+      return `${String(m).padStart(2)} ${T.months.padEnd(6)} ${'█'.repeat(len)}${'·'.repeat(width - len)}  ${eur.format(v)}`;
     });
     $('bars').textContent = lines.join('\n');
-    $('wait-rows').innerHTML = rows.map(([m, v]) => `<tr><td>${m} meses</td><td>${eur.format(v)}</td></tr>`).join('');
+    $('wait-rows').innerHTML = rows.map(([m, v]) => `<tr><td>${m} ${T.months}</td><td>${eur.format(v)}</td></tr>`).join('');
   }
 
   // acumulado do ano: o custo anual repartido de 1 de janeiro (hora local) até agora

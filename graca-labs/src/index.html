@@ -6,7 +6,7 @@
   <title>Graça Labs · Automação com IA em Lisboa</title>
   <meta name="claude:search" content="Homepage de um estúdio de automação com IA e workflows em Lisboa, em português. Tema quase-preto neutro com tipografia Schibsted Grotesk e uma gravura de uma igreja de duas torres desenhada em caracteres ASCII animados à esquerda do título, coordenadas da Graça no cabeçalho e mapas em ASCII com escalas cartográficas. Inclui o processo do estúdio em três etapas e um fecho de contacto. Landing page, site institucional.">
   <meta name="description" content="A Graça Labs é um estúdio de automação com IA em Lisboa. Automatizamos processos e workflows para equipas que querem a automação a correr, não só um protótipo.">
-  <meta name="theme-color" content="#0a0b0b">
+  <meta name="theme-color" content="#0c0b09">
   <meta name="color-scheme" content="dark">
   <script>
     // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
@@ -31,21 +31,23 @@
   <header class="site-header">
     <div class="frame site-header__inner">
       <a class="brand" href="#topo">Graça Labs</a>
-      <p class="coords" aria-label="Coordenadas da Graça, Lisboa">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
-      <nav aria-label="Principal">
+      <nav class="site-header__nav" aria-label="Principal">
         <ul class="nav">
           <li><a href="#estudio">Estúdio</a></li>
           <li><a href="calculadora.html">Calculadora</a></li>
-          <li><a class="nav__cta" href="contacto.html">Contacto</a></li>
         </ul>
       </nav>
+      <div class="site-header__side">
+        <a class="lang" href="en/index.html" lang="en" hreflang="en">EN</a>
+        <a class="nav__cta" href="contacto.html">Contacto</a>
+      </div>
     </div>
   </header>
 
   <main id="conteudo">
-    <!-- Hero: a gravura da Graça em caracteres à esquerda, o texto à direita -->
+    <!-- Hero: a gravura da Graça em caracteres ao centro, o texto por baixo -->
     <section class="frame hero" id="topo" aria-labelledby="hero-title">
-      <figure class="ascii hero__art" data-ascii data-src="assets/gravura-graca.webp" data-crop="0,0.02,0.78,0.88" data-crop-sm="0.14,0.04,0.36,0.42">
+      <figure class="ascii hero__art" data-ascii data-src="assets/gravura-graca.webp" data-crop="0.02,0,0.64,0.56" data-crop-sm="0.14,0.04,0.36,0.42">
         <img class="ascii__fallback" src="assets/gravura-graca.webp" width="1120" height="740"
              alt="Gravura de uma igreja de duas torres sineiras no alto de uma colina arborizada, a lembrar a Graça, em Lisboa.">
         <pre class="ascii__out" aria-hidden="true"></pre>

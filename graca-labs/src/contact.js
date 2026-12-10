@@ -7,7 +7,8 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     const v = n => form.elements[n].value.trim();
-    const subject = `Conversa com a Graça Labs${v('empresa') ? ` · ${v('empresa')}` : ''}`;
+    const en = document.documentElement.lang.startsWith('en');
+    const subject = `${en ? 'Conversation with Graça Labs' : 'Conversa com a Graça Labs'}${v('empresa') ? ` · ${v('empresa')}` : ''}`;
     const body = `${v('mensagem')}\n\n${v('nome')}${v('empresa') ? `, ${v('empresa')}` : ''}\n${v('email')}`;
     location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });

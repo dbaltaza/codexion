@@ -75,6 +75,12 @@ escalas cartográficas (1 : 5 000 000 → 1 : 5 000) por cima de cada mapa. Tipo
 Os scripts de verificação servem `dist/` por HTTP local, porque o canvas não pode ler a imagem em `file://`.
 Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em vez do ASCII: usar `npm run preview`.
 
+## Versão em inglês
+
+`src/en/` tem a mesma página em inglês (`index.html`, `calculator.html`, `contact.html`), com o mesmo CSS e JS.
+O JS lê o `lang` da página para os textos e os números (`pt-PT` ou `en-GB`). O botão PT/EN no cabeçalho
+liga cada página à sua tradução. Quem mudar texto numa língua deve mudar também na outra.
+
 ## Em falta antes de publicar
 
 - **Email de contacto.** Preencha `"email"` em `site.config.json`. Até lá, a página `contacto.html` mostra

@@ -1,7 +1,10 @@
 // Graça Labs — desenhos em ASCII (gravura e mapas) e entradas ao fazer scroll.
 // Sem este ficheiro, a página mostra a gravura normal e todo o texto.
 (() => {
-  const RAMP = ' .:-=+*LG#%@';            // do mais claro ao mais denso; G e L de Graça Labs
+  const RAMP = ' .:-=+*LG#%@';
+  const EN = document.documentElement.lang.startsWith('en');
+  // os ficheiros de dados resolvem-se a partir deste script, para funcionar também em /en/
+  const BASE = new URL('.', document.currentScript?.src || location.href);            // do mais claro ao mais denso; G e L de Graça Labs
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let CELL = 0.6;
   const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos                         // largura/altura de um carácter; medido abaixo
@@ -283,7 +286,7 @@
       this.from = nums(el.dataset.from); this.to = nums(el.dataset.to);
       this.pin = nums(el.dataset.mark); this.label = el.dataset.label;
       this.p = calm ? 1 : 0;                       // progresso do zoom
-      loadJSON(el.dataset.geo || 'assets/mapa-lisboa.json').then(geo => { this.geo = unpack(geo); this.layout(); this.observe(); });
+      loadJSON(el.dataset.geo || new URL('assets/mapa-lisboa.json', BASE).href).then(geo => { this.geo = unpack(geo); this.layout(); this.observe(); });
     }
     onVisible() { if (this.start == null && !calm) this.start = performance.now() + 250; }
 
@@ -383,9 +386,9 @@
       this.whereEl = root.querySelector('.zoom__where');
       this.knob = root.querySelector('.zoom__knob');
       this.steps = [...root.querySelectorAll('[data-step]')];
-      const fmt = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+      const fmt = new Intl.NumberFormat(EN ? 'en-GB' : 'pt-PT', { maximumFractionDigits: 0 });
       this.fmt = n => fmt.format(n).replace(/\s/g, '\u202f');
-      Promise.all([loadJSON('assets/mapa-lisboa.json'), loadJSON('assets/ruas-graca.json')]).then(([land, streets]) => {
+      Promise.all([loadJSON(new URL('assets/mapa-lisboa.json', BASE).href), loadJSON(new URL('assets/ruas-graca.json', BASE).href)]).then(([land, streets]) => {
         this.geo = unpack(land); this.streets = unpack(streets);
         this.layout(); this.observe(); this.scroll();
         addEventListener('scroll', () => this.queue(), { passive: true });
@@ -426,11 +429,13 @@
       const cos = Math.cos(lat * Math.PI / 180);
       const street = Math.min(1, Math.max(0, (.08 - span) / .05));
       // marca, nome e legenda mudam com a escala
-      if (span > 1.5) { this.pin = [-9.139, 38.722]; this.label = 'Lisboa'; this.el.dataset.pin = ''; }
+      if (span > 1.5) { this.pin = [-9.139, 38.722]; this.label = EN ? 'Lisbon' : 'Lisboa'; this.el.dataset.pin = ''; }
       else if (span > .03) { this.pin = [-9.1307, 38.7163]; this.label = 'Graça'; this.el.dataset.pin = ''; }
-      else { this.pin = [-9.13095, 38.71639]; this.label = 'Igreja da Graça'; this.el.dataset.pin = 'shape'; }
+      else { this.pin = [-9.13095, 38.71639]; this.label = EN ? 'Graça Church' : 'Igreja da Graça'; this.el.dataset.pin = 'shape'; }
       this.xEl.textContent = '×' + this.fmt(13 / span);
-      this.whereEl.textContent = span > 1.5 ? 'Portugal, o processo inteiro' : span > .03 ? 'Lisboa, um workflow' : 'Largo da Graça, a tarefa';
+      this.whereEl.textContent = EN
+        ? (span > 1.5 ? 'Portugal, the whole process' : span > .03 ? 'Lisbon, one workflow' : 'Largo da Graça, the task')
+        : (span > 1.5 ? 'Portugal, o processo inteiro' : span > .03 ? 'Lisboa, um workflow' : 'Largo da Graça, a tarefa');
       this.knob.style.left = (this.s * 100).toFixed(1) + '%';
       let pt;
       this.sample(this.cols, this.rows, (g, w, h) => {
@@ -480,7 +485,7 @@
   try { paused = localStorage.getItem('graca-motion') === 'off'; } catch {}
   const toggle = document.getElementById('motion-toggle');
   if (toggle && !calm) {
-    const label = () => { toggle.setAttribute('aria-pressed', String(paused)); toggle.textContent = paused ? 'Retomar animação' : 'Pausar animação'; };
+    const label = () => { toggle.setAttribute('aria-pressed', String(paused)); toggle.textContent = paused ? (EN ? 'Resume animation' : 'Retomar animação') : (EN ? 'Pause animation' : 'Pausar animação'); };
     toggle.hidden = false; label();
     toggle.addEventListener('click', () => {
       paused = !paused; label();

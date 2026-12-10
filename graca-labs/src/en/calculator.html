@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What not automating costs · Graça Labs</title>
+  <meta name="description" content="Estimate how much your team spends each year on repetitive tasks that could be automatic, and what waiting costs.">
+  <meta name="theme-color" content="#0c0b09">
+  <meta name="color-scheme" content="dark">
+  <script>
+    // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
+    (d => { d.classList.add('js'); try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+  </script>
+  <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../calc.js" defer></script>
+  <script src="../motion.js" defer></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__in">
+      <p class="loader__mark">Graça Labs</p>
+      <span class="loader__line"><span class="loader__fill"></span></span>
+      <p class="loader__coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </div>
+  <a class="skip-link" href="#conteudo">Skip to content</a>
+
+  <header class="site-header">
+    <div class="frame site-header__inner">
+      <a class="brand" href="index.html">Graça Labs</a>
+      <nav class="site-header__nav" aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html#estudio">Studio</a></li>
+          <li><a href="calculator.html" aria-current="page">Calculator</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__side">
+        <a class="lang" href="../calculadora.html" lang="pt-PT" hreflang="pt-PT">PT</a>
+        <a class="nav__cta" href="contact.html">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="frame calc-head" aria-labelledby="calc-title">
+      <h1 id="calc-title">What does not automating cost?</h1>
+      <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in, checking, forwarding) and see what that costs per year.</p>
+    </section>
+
+    <section class="frame calc" aria-label="Calculator">
+      <form class="calc__inputs" id="calc" novalidate>
+        <div class="field">
+          <label for="pessoas">People doing this work</label>
+          <div class="field__row">
+            <input type="range" id="pessoas-r" min="1" max="100" step="1" value="5" tabindex="-1" aria-label="People doing this work">
+            <span class="field__input field__input--wide"><input type="text" id="pessoas" name="pessoas" min="1" max="10000" step="1" value="5" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">people</span></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="horas">Hours per week, per person, on repetitive tasks</label>
+          <div class="field__row">
+            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Hours per week, per person, on repetitive tasks">
+            <span class="field__input"><input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">h</span></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="custo">Hourly cost of one person (€)</label>
+          <p class="field__hint">Salary plus employer costs, divided by hours worked.</p>
+          <div class="field__row">
+            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Hourly cost of one person (€)">
+            <span class="field__input"><input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">€/h</span></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="auto">Share that could be automatic (%)</label>
+          <p class="field__hint">It’s rarely all of it. If you’re not sure, start with half.</p>
+          <div class="field__row">
+            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Share that could be automatic (%)">
+            <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
+          </div>
+        </div>
+        <details class="field field--more">
+          <summary>More assumptions</summary>
+          <label for="semanas">Working weeks per year</label>
+          <p class="field__hint">52 weeks minus holidays and bank holidays.</p>
+          <div class="field__row">
+            <span class="field__input"><input type="text" id="semanas" name="semanas" min="1" max="52" step="1" value="45" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">wk</span></span>
+          </div>
+        </details>
+        <button type="button" class="calc__reset" id="reset">Reset values</button>
+      </form>
+
+      <div class="calc__result">
+        <p class="sr-only" role="status" id="r-status"></p>
+        <div class="calc__result-in">
+        <p class="label">Cost per year</p>
+        <p class="big" id="r-ano">—</p>
+        <dl class="facts">
+          <div><dt>Per month</dt><dd id="r-mes">—</dd></div>
+          <div><dt>Hours per year</dt><dd id="r-horas">—</dd></div>
+          <div><dt>Equivalent to</dt><dd id="r-fte">—</dd></div>
+        </dl>
+        <div class="ticker">
+          <p class="label">This year so far</p>
+          <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
+          <p class="ticker__note">The yearly cost spread from 1 January to this second.</p>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="calc__peek" id="peek" aria-hidden="true"><span>Cost per year</span><strong id="peek-v">—</strong></div>
+
+    <section class="frame wait" aria-labelledby="wait-title">
+      <div class="wait__inner">
+        <h2 id="wait-title">Every month without automating adds <span id="r-mes2">—</span>.</h2>
+        <pre class="bars" id="bars" aria-hidden="true"></pre>
+        <table class="wait__table">
+          <caption class="sr-only">Accumulated cost by waiting time</caption>
+          <thead><tr><th scope="col">If you wait</th><th scope="col">Accumulated cost</th></tr></thead>
+          <tbody id="wait-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="frame method" aria-labelledby="method-title">
+      <div class="method__inner">
+        <h2 id="method-title" class="label">How we calculate it</h2>
+        <p><code>people × hours per week × automatable share × weeks per year</code> gives the hours per year.
+          Times the hourly cost gives the cost per year. “Equivalent to” divides the hours by 40 hours × weeks per year.</p>
+        <p>It’s an estimate of paid time that goes into automatable work, not a promise of savings:
+          automating has its own costs and not every freed hour turns into money. It helps you decide whether it’s worth a closer look.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="closing" aria-labelledby="fecho-title">
+    <div class="frame closing__inner">
+      <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>In Lisbon it is <time class="lisboa-hora">—</time></p>
+      <h2 id="fecho-title" class="closing__title">Want to see this with real numbers?</h2>
+      <p class="closing__sub">We look at your team’s processes and tell you where automation pays off.</p>
+      <div class="closing__actions">
+        <a class="button" href="contact.html">Let’s talk <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="frame site-footer__row">
+      <div class="site-footer__sign">
+        <figure class="ascii ascii--detail footer__mark" data-ascii data-src="../assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+          <img class="ascii__fallback" src="../assets/gravura-graca.webp" width="1120" height="740" alt="">
+          <pre class="ascii__out" aria-hidden="true"></pre>
+        </figure>
+        <p class="site-footer__tag">Made in Graça, Lisbon.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">Calculator</a><a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <div class="frame site-footer__base">
+      <p>Graça Labs · Lisbon · since 2026</p>
+      <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </footer>
+</body>
+</html>
