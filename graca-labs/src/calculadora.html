@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Taxímetro · Quanto custa não automatizar · Graça Labs</title>
+  <title>Taxímetro ROI · Quanto custa não automatizar · Graça Labs</title>
   <meta name="claude:search" content="Calculadora em português que estima quanto dinheiro uma equipa perde por ano em tarefas repetitivas que podiam ser automatizadas com IA. Ajusta-se o número de pessoas, as horas por semana, o custo por hora e a parte automatizável, e vê-se o total anual, mensal, o acumulado do ano a contar em tempo real e o custo de adiar. Fundo claro cor de calcário, tipografia Merriweather, com barras em ASCII.">
   <meta name="description" content="Estime quanto a sua equipa gasta por ano em tarefas repetitivas que podiam ser automáticas, e quanto custa adiar.">
   <meta name="theme-color" content="#f1ece2">
@@ -35,7 +35,7 @@
       <nav class="site-header__nav" aria-label="Principal">
         <ul class="nav">
           <li><a href="index.html#estudio">Estúdio</a></li>
-          <li><a href="calculadora.html" aria-current="page">Taxímetro</a></li>
+          <li><a href="calculadora.html" aria-current="page">Taxímetro ROI</a></li>
         </ul>
       </nav>
       <div class="site-header__side">
@@ -47,13 +47,21 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <p class="calc-head__name">Taxímetro</p>
+      <p class="calc-head__name">Taxímetro ROI</p>
       <h1 id="calc-title">Quanto custa não automatizar?</h1>
       <p class="lede">Some as horas que a equipa passa em tarefas repetitivas (copiar dados, preencher, validar, reencaminhar) e veja quanto isso custa por ano.</p>
     </section>
 
     <section class="frame calc" aria-label="Calculadora">
       <form class="calc__inputs" id="calc" novalidate>
+        <fieldset class="calc__presets" id="presets" hidden>
+          <legend>Comece por um exemplo do seu setor</legend>
+          <div class="calc__preset-options">
+            <button type="button" data-preset="hospitality">AL / Hotel</button>
+            <button type="button" data-preset="clinic">Clínica</button>
+            <button type="button" data-preset="office">Imobiliário / Contabilidade</button>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="pessoas">Pessoas a fazer este trabalho</label>
           <div class="field__row">
@@ -111,6 +119,7 @@
           <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
           <p class="ticker__note">O custo anual repartido de 1 de janeiro até este segundo.</p>
         </div>
+        <a class="button calc__audit" id="calc-audit" href="contacto.html">Pedir auditoria deste processo <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -162,7 +171,7 @@
         <p class="site-footer__tag">Feito na Graça, em Lisboa.</p>
       </div>
       <nav class="site-footer__nav" aria-label="Rodapé">
-        <a href="index.html#estudio">Estúdio</a><a href="calculadora.html">Taxímetro</a><a href="contacto.html">Contacto</a>
+        <a href="index.html#estudio">Estúdio</a><a href="calculadora.html">Taxímetro ROI</a><a href="contacto.html">Contacto</a>
       </nav>
     </div>
     <div class="frame site-footer__base">

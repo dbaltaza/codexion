@@ -8,7 +8,9 @@
     "check": "node scripts/build.mjs && node scripts/check.mjs",
     "check:release": "node scripts/build.mjs && node scripts/check.mjs --release",
     "screenshots": "node scripts/build.mjs && node scripts/screenshots.mjs",
-    "film": "node scripts/film.mjs render film/graca-labs-launch-en-16x9.mp4"
+    "film": "node scripts/film-audio.mjs && node scripts/film.mjs render film/graca-labs-launch-en-16x9.mp4",
+    "film:probe": "node scripts/film.mjs probe",
+    "film:audio": "node scripts/film-audio.mjs"
   },
   "engines": { "node": ">=18" }
 }

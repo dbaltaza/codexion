@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The Meter · What manual work costs you · Graça Labs</title>
+  <title>ROI Meter · What manual work costs you · Graça Labs</title>
   <meta name="description" content="Estimate how much your team spends each year on repetitive tasks that could be automatic, and what waiting costs.">
   <meta name="theme-color" content="#f1ece2">
   <meta name="color-scheme" content="light">
@@ -34,7 +34,7 @@
       <nav class="site-header__nav" aria-label="Main">
         <ul class="nav">
           <li><a href="index.html#estudio">Studio</a></li>
-          <li><a href="calculator.html" aria-current="page">The Meter</a></li>
+          <li><a href="calculator.html" aria-current="page">ROI Meter</a></li>
         </ul>
       </nav>
       <div class="site-header__side">
@@ -46,13 +46,21 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <p class="calc-head__name">The Meter</p>
+      <p class="calc-head__name">ROI Meter</p>
       <h1 id="calc-title">What is manual work costing you?</h1>
       <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in forms, checking, forwarding) and see what that costs per year.</p>
     </section>
 
     <section class="frame calc" aria-label="Calculator">
       <form class="calc__inputs" id="calc" novalidate>
+        <fieldset class="calc__presets" id="presets" hidden>
+          <legend>Start with an industry example</legend>
+          <div class="calc__preset-options">
+            <button type="button" data-preset="hospitality">AL / Hotel</button>
+            <button type="button" data-preset="clinic">Clinic</button>
+            <button type="button" data-preset="office">Real Estate / Accounting</button>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="pessoas">People doing this work</label>
           <div class="field__row">
@@ -110,6 +118,7 @@
           <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
           <p class="ticker__note">The yearly cost spread from 1 January to this second.</p>
         </div>
+        <a class="button calc__audit" id="calc-audit" href="contact.html">Audit this workflow <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -161,7 +170,7 @@
         <p class="site-footer__tag">Made in Graça, Lisbon.</p>
       </div>
       <nav class="site-footer__nav" aria-label="Footer">
-        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a>
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">ROI Meter</a><a href="contact.html">Contact</a>
       </nav>
     </div>
     <div class="frame site-footer__base">

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- B2: Monólito Brutalista com Corte da Colina -->
+  <path fill="#f5f5f4" fill-rule="evenodd" clip-rule="evenodd"
+    d="M12 45V17L19 8L26 17V33H38V17L45 8L52 17V36L12 45ZM17 22C17 20.3431 17.8954 19 19 19C20.1046 19 21 20.3431 21 22V30H17V22ZM43 22C43 20.3431 43.8954 19 45 19C46.1046 19 47 20.3431 47 22V30H43V22Z"/>
+  <!-- Escadaria / Calçada cortada por baixo -->
+  <path fill="#f5f5f4" d="M12 49L52 40V46L12 55V49Z"/>
+  <path fill="#f5f5f4" d="M24 56L52 49.5V54.5L24 59V56Z"/>
+</svg>

@@ -2,281 +2,1688 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Graça Labs · launch film (EN, 16:9)</title>
+<title>Graça Labs · Launch Film (EN, 16:9, 32s · 120 BPM)</title>
 <style>
-  /* Graça Labs launch film. One HTML file, 1920 × 1080, 45 s.
-     Every frame is worked out from the time alone: window.seek(seconds).
-     Opened normally it loops; with ?render it waits for seek(). */
-  @font-face { font-family: "Merriweather"; font-weight: 300 900; src: url("../assets/fonts/merriweather-latin.woff2") format("woff2"); }
-  @font-face { font-family: "Merriweather"; font-weight: 300 900; src: url("../assets/fonts/merriweather-latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F; }
-  :root { --bg: #f1ece2; --surface: #f8f5ef; --ink: #17140f; --muted: #57503f; --dim: #6c6454; --line: rgba(23,20,15,.12); --azul: #2c4f9e; }
+  /* Graça Labs launch film — 1920 × 1080 · 32.0 s · 120 BPM (16 bars, 64 beats).
+     100% deterministic: every pixel is computed solely from window.seek(t).
+     Zero CSS transitions, zero timers, seeded PRNG (mulberry32).
+     Open in browser for interactive preview HUD; pass ?render for headless frame capture. */
+
+  @font-face {
+    font-family: "Merriweather"; font-weight: 300 900; font-display: block;
+    src: url("../assets/fonts/merriweather-latin.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Merriweather"; font-weight: 300 900; font-display: block;
+    src: url("../assets/fonts/merriweather-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono"; font-weight: 400; font-display: block;
+    src: url("../assets/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "IBM Plex Mono"; font-weight: 400; font-display: block;
+    src: url("../assets/fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20C4;
+  }
+
+  :root {
+    --bg: #f1ece2;
+    --surface: #f8f5ef;
+    --ink: #17140f;
+    --ink-2: #2b261e;
+    --muted: #57503f;
+    --dim: #6c6454;
+    --faint: #b9ae98;
+    --azul: #2c4f9e;
+    --azul-light: #7da2f0;
+    --line: rgba(23, 20, 15, 0.12);
+    --line-dark: rgba(241, 236, 226, 0.16);
+    --font: "Merriweather", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
-  body { font-family: "Merriweather", Georgia, serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
-  .layer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
-  .abs { position: absolute; will-change: opacity, transform, filter; }
-  .center { display: grid; place-items: center; text-align: center; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-kerning: normal;
+  }
 
-  /* 1 · the sentence */
-  .h-xl { font-size: 128px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.06; }
-  .h-l  { font-size: 92px;  font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; }
-  .h-m  { font-size: 64px;  font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; }
-  .sub  { font-size: 34px; color: var(--muted); line-height: 1.45; }
-  .tag  { display: inline-flex; align-items: center; gap: 14px; font-size: 26px; color: var(--azul); }
-  .tag::before { content: ""; width: 12px; height: 12px; background: var(--azul); border-radius: 2px; transform: rotate(45deg); }
+  #viewport {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg);
+  }
 
-  /* 2 · engraving */
-  #eng { left: 50%; top: 70px; width: 1240px; margin-left: -620px; }
-  #eng img { width: 100%; display: block; }
+  /* Camera container: single transform (log-zoom + pan + subtle beat punch) */
+  #cam {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    transform-origin: 960px 540px;
+  }
 
-  /* 3 · zoom */
-  #mapbox { right: 150px; top: 130px; width: 760px; height: 784px; overflow: hidden; border-radius: 22px; background: var(--bg);
-            box-shadow: 0 1px 0 rgba(23,20,15,.06), 0 30px 80px -30px rgba(23,20,15,.25); }
-  #mapbox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #scale { left: 150px; top: 640px; font-size: 150px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
-  #where { left: 156px; top: 830px; font-size: 30px; color: var(--muted); }
-  #rail { left: 156px; top: 900px; width: 680px; height: 2px; background: var(--line); }
-  #knob { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--azul); }
-  .step { left: 150px; top: 190px; width: 720px; }
-  .step .when { font-size: 26px; color: var(--azul); }
-  .step h3 { margin-top: 18px; font-size: 104px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.02; }
-  .step p { margin-top: 22px; font-size: 30px; line-height: 1.5; color: var(--muted); max-width: 640px; }
+  /* Subtle deterministic architectural paper texture */
+  #grain {
+    position: absolute; inset: 0; z-index: 90; pointer-events: none;
+    opacity: 0.032; mix-blend-mode: multiply;
+  }
 
-  /* 4 · black box + calçada */
-  #calcada { left: -40px; right: -40px; top: 720px; height: 144px; background: url("../assets/calcada.svg") 0 0 / 384px 144px repeat-x;
-             -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+  .scene {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    visibility: hidden; opacity: 0;
+  }
+  .scene * { visibility: inherit; }
 
-  /* 5 · Taxímetro (rebuilt with the site's values) */
-  #meter { left: 50%; top: 140px; width: 1540px; height: 800px; margin-left: -770px; display: grid; grid-template-columns: 1fr 1fr;
-           background: var(--surface); border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
-           box-shadow: 0 40px 100px -40px rgba(23,20,15,.3); }
-  #meter .l { padding: 64px 70px; display: grid; gap: 34px; align-content: start; background: var(--bg); }
-  #meter .name { font-size: 22px; color: var(--azul); display: inline-flex; gap: 12px; align-items: center; padding: 8px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(44,79,158,.4); justify-self: start; }
-  #meter .name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--azul); }
-  .field label { display: block; font-size: 24px; margin-bottom: 12px; }
-  .field .row { display: flex; align-items: center; gap: 24px; }
-  .track { flex: 1; height: 3px; background: #b9ae98; position: relative; }
-  .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
-  .track b { position: absolute; top: -10px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--ink); }
-  .input { width: 230px; height: 66px; border: 1px solid rgba(23,20,15,.22); border-radius: 4px; background: var(--surface);
-           display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px; font-size: 28px; }
-  .input.on { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(44,79,158,.18); }
-  .input u { text-decoration: none; color: var(--dim); font-size: 20px; min-width: 70px; text-align: left; }
-  .caret { display: inline-block; width: 2px; height: 30px; background: var(--azul); margin-left: 2px; }
-  #meter .r { padding: 64px 70px; display: grid; align-content: start; }
-  .example { font-size: 22px; color: var(--azul); background: rgba(44,79,158,.08); padding: 12px 18px; border-radius: 10px; }
-  .r .lbl { margin-top: 40px; font-size: 26px; color: var(--muted); }
-  #total { margin-top: 10px; font-size: 150px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-  .facts { margin-top: 44px; border-top: 1px solid var(--line); }
-  .facts div { display: flex; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--line); font-size: 26px; }
-  .facts dt { color: var(--dim); }
+  /* Masked text-rise primitive */
+  .mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.10em; margin-bottom: -0.10em; }
+  .mask > span { display: inline-block; transform-origin: left bottom; }
+  .w-gap { display: inline-block; width: 0.27em; }
 
-  /* 6 · how it starts */
-  .card { width: 500px; height: 380px; padding: 46px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; top: 420px;
-          box-shadow: 0 30px 70px -40px rgba(23,20,15,.3); }
-  .card .n { font-size: 26px; color: var(--azul); }
-  .card h4 { margin-top: 26px; font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
-  .card p { margin-top: 20px; font-size: 26px; color: var(--muted); line-height: 1.45; }
+  /* Reusable editorial mono eyebrow */
+  .mono { font-family: var(--mono); font-weight: 400; letter-spacing: 0.06em; }
+  .diamond-tag {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-family: var(--mono); font-size: 20px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--azul);
+  }
+  .diamond-tag::before {
+    content: ""; width: 10px; height: 10px; background: var(--azul);
+    border-radius: 1.5px; transform: rotate(45deg); flex: none;
+  }
 
-  /* 7 · end card */
-  #logo { left: 50%; top: 300px; width: 300px; margin-left: -150px; color: var(--ink); }
-  #word { left: 0; right: 0; top: 640px; text-align: center; font-size: 104px; font-weight: 700; letter-spacing: -0.01em; }
-  #made { left: 0; right: 0; top: 800px; text-align: center; font-size: 36px; color: var(--muted); }
+  /* =====================================================================
+     ACT 1 · HOOK & LIVE ASCII GRAÇA ENGRAVING (0.00 – 4.00 s)
+     ===================================================================== */
+  #s1 { z-index: 10; }
+  #s1-coords {
+    position: absolute; left: 0; right: 0; top: 88px;
+    display: flex; justify-content: center; align-items: center; gap: 28px;
+    font-family: var(--mono); font-size: 19px; letter-spacing: 0.12em;
+    color: var(--dim); text-transform: uppercase;
+  }
+  #s1-coords .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--azul); }
+
+  #s1-rule {
+    position: absolute; left: 960px; top: 142px; height: 1.5px;
+    background: var(--azul); opacity: 0.55; transform: translateX(-50%);
+  }
+
+  #s1-ascii-wrap {
+    position: absolute; left: 50%; top: 112px; width: 1460px; height: 500px;
+    margin-left: -730px; overflow: hidden;
+    display: flex; align-items: flex-start; justify-content: center;
+    -webkit-mask-image:
+      linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%),
+      radial-gradient(ellipse 68% 82% at 50% 42%, #000 58%, transparent 96%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%),
+      radial-gradient(ellipse 68% 82% at 50% 42%, #000 58%, transparent 96%);
+    mask-composite: intersect;
+  }
+  #s1-ascii {
+    font-family: var(--mono); font-size: 11.4px; line-height: 1.0;
+    white-space: pre; color: var(--azul); opacity: 0.88;
+    letter-spacing: 0; user-select: none;
+  }
+
+  #s1-copy {
+    position: absolute; left: 140px; right: 140px; top: 430px;
+    text-align: center;
+  }
+  #s1-copy .h1-line {
+    font-size: 106px; font-weight: 500; letter-spacing: -0.025em;
+    line-height: 1.12; color: var(--ink);
+  }
+  #s1-copy .h1-line + .h1-line { margin-top: 6px; }
+  #s1-underline {
+    display: inline-block; position: relative;
+  }
+  #s1-ul-bar {
+    position: absolute; left: 0; bottom: 4px; height: 4px; width: 0%;
+    background: var(--azul); border-radius: 2px;
+  }
+  #s1-pill {
+    position: absolute; left: 0; right: 0; top: 936px;
+    display: flex; justify-content: center;
+  }
+  #s1-pill-in {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 12px 26px; border-radius: 999px;
+    background: rgba(248, 245, 239, 0.92);
+    border: 1px solid rgba(44, 79, 158, 0.25);
+    font-size: 23px; color: var(--azul);
+  }
+  #s1-pill-in::before {
+    content: ""; width: 10px; height: 10px; background: var(--azul);
+    border-radius: 1.5px; transform: rotate(45deg);
+  }
+
+  /* =====================================================================
+     ACT 2 · REAL WORKFLOWS IN PRODUCTION (4.00 – 8.00 s)
+     ===================================================================== */
+  #s2 { z-index: 12; }
+  #s2-left {
+    position: absolute; left: 136px; top: 210px; width: 640px;
+  }
+  #s2-left h2 {
+    margin-top: 28px; font-size: 82px; font-weight: 500;
+    letter-spacing: -0.025em; line-height: 1.07; color: var(--ink);
+  }
+  #s2-left .lede {
+    margin-top: 34px; font-size: 27px; line-height: 1.55; color: var(--muted);
+    max-width: 560px;
+  }
+  #s2-left .stat-row {
+    margin-top: 52px; padding-top: 28px; border-top: 1px solid var(--line);
+    display: flex; gap: 48px;
+  }
+  #s2-left .stat-k { font-family: var(--mono); font-size: 16px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  #s2-left .stat-v { margin-top: 8px; font-size: 26px; font-weight: 500; color: var(--ink); }
+
+  #s2-board {
+    position: absolute; left: 836px; top: 156px; width: 948px; height: 768px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .wf-card {
+    position: relative; flex: 1;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 30px 36px 30px 42px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 1px 0 rgba(23,20,15,0.04), 0 18px 42px -28px rgba(23,20,15,0.22);
+    overflow: hidden;
+  }
+  .wf-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: var(--azul); opacity: var(--active, 0);
+  }
+  .wf-card .wf-idx {
+    font-family: var(--mono); font-size: 17px; color: var(--dim);
+    letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .wf-card h3 {
+    font-size: 30px; font-weight: 500; letter-spacing: -0.015em; color: var(--ink);
+  }
+  .wf-card .wf-pipe {
+    margin-top: 10px; font-family: var(--mono); font-size: 17px; color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .wf-card .wf-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none;
+  }
+  .wf-pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 18px; border-radius: 999px;
+    font-family: var(--mono); font-size: 17px; letter-spacing: 0.03em;
+    background: rgba(23, 20, 15, 0.05); color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .wf-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .wf-pill.on {
+    background: rgba(44, 79, 158, 0.10); color: var(--azul);
+    border-color: rgba(44, 79, 158, 0.35);
+  }
+  .wf-pill.on .dot { background: var(--azul); }
+  .wf-meta { font-family: var(--mono); font-size: 15px; color: var(--dim); }
+
+  /* =====================================================================
+     ACT 3 · LIVE CONTINUOUS ASCII MAP ZOOM (8.00 – 16.00 s)
+     ===================================================================== */
+  #s3 { z-index: 14; }
+  #s3-left { position: absolute; left: 136px; top: 140px; width: 770px; height: 800px; }
+  .z-step { position: absolute; left: 0; top: 20px; width: 740px; opacity: 0; }
+  .z-step .z-when {
+    font-family: var(--mono); font-size: 20px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--azul);
+  }
+  .z-step h3 {
+    margin-top: 20px; font-size: 108px; font-weight: 500;
+    letter-spacing: -0.025em; line-height: 1.0; color: var(--ink);
+  }
+  .z-step p {
+    margin-top: 26px; font-size: 28px; line-height: 1.5; color: var(--muted); max-width: 660px;
+  }
+
+  #s3-scale-wrap {
+    position: absolute; left: 0; bottom: 0; width: 740px;
+  }
+  #s3-scale {
+    font-size: 144px; font-weight: 500; letter-spacing: -0.03em; line-height: 0.95;
+    font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
+  }
+  #s3-where {
+    margin-top: 18px; font-family: var(--mono); font-size: 24px;
+    color: var(--muted); letter-spacing: 0.02em;
+  }
+  #s3-rail {
+    position: relative; margin-top: 32px; width: 680px; height: 2px;
+    background: rgba(23, 20, 15, 0.16);
+  }
+  #s3-rail-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; background: var(--azul); width: 0%;
+  }
+  #s3-knob {
+    position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px;
+    border-radius: 50%; background: var(--azul);
+    box-shadow: 0 0 0 5px rgba(44, 79, 158, 0.16);
+  }
+  .rail-tick {
+    position: absolute; top: -5px; width: 1px; height: 12px; background: rgba(23,20,15,0.22);
+  }
+
+  #s3-mapcard {
+    position: absolute; left: 976px; top: 124px; width: 808px; height: 832px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(23,20,15,0.06), 0 36px 90px -36px rgba(23,20,15,0.28);
+  }
+  #s3-map-head {
+    position: absolute; left: 32px; right: 32px; top: 24px; z-index: 4;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 15px; color: var(--dim);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  #s3-map-stage {
+    position: absolute; left: 26px; top: 58px; width: 756px; height: 718px;
+    overflow: hidden;
+  }
+  #s3-map-out, #s3-map-mark {
+    position: absolute; left: 0; top: 0;
+    font-family: var(--mono); line-height: 1.0; white-space: pre;
+    user-select: none;
+  }
+  #s3-map-out { color: #8c8372; }
+  #s3-map-mark { color: var(--azul); font-weight: 700; }
+  #s3-map-foot {
+    position: absolute; left: 32px; right: 32px; bottom: 20px; z-index: 4;
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 14px; color: var(--dim);
+  }
+
+  /* =====================================================================
+     AZUL FLOOD TRANSITION (15.62 – 16.45 s) — above #s4 (35) so wash dissolves cleanly!
+     ===================================================================== */
+  #flood {
+    position: absolute; left: 0; top: 0; z-index: 36;
+    border-radius: 50%; pointer-events: none;
+    background: var(--azul); opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  /* =====================================================================
+     ACT 4 · THE DROP · NOTHING IN A BLACK BOX (16.00 – 20.00 s)
+     ===================================================================== */
+  #s4 { z-index: 35; background: var(--ink); color: var(--bg); overflow: hidden; }
+  #s4-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(44, 79, 158, 0.42), rgba(23, 20, 15, 0) 68%);
+    opacity: 0;
+  }
+  #s4-wrap {
+    position: absolute; left: 140px; right: 140px; top: 168px; text-align: center;
+  }
+  #s4-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 19px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--azul-light);
+  }
+  #s4-eyebrow::before {
+    content: ""; width: 9px; height: 9px; background: var(--azul-light);
+    transform: rotate(45deg); border-radius: 1px;
+  }
+  #s4-title {
+    margin-top: 28px; font-size: 118px; font-weight: 500;
+    letter-spacing: -0.025em; line-height: 1.07; color: var(--bg);
+  }
+  #s4-pillars {
+    margin: 72px auto 0; max-width: 1440px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    text-align: left;
+  }
+  .pillar {
+    padding: 34px 36px; border-radius: 18px;
+    background: rgba(241, 236, 226, 0.05);
+    border: 1px solid var(--line-dark);
+  }
+  .pillar-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .pillar-n { font-family: var(--mono); font-size: 18px; color: var(--azul-light); letter-spacing: 0.08em; }
+  .pillar svg { width: 28px; height: 28px; stroke: var(--bg); fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+  .pillar h4 { font-size: 34px; font-weight: 500; letter-spacing: -0.015em; color: var(--bg); }
+  .pillar p { margin-top: 10px; font-size: 22px; color: rgba(241, 236, 226, 0.72); line-height: 1.45; }
+
+  #s4-calcada {
+    position: absolute; left: -60px; right: -60px; bottom: 38px; height: 116px;
+    background: url("../assets/calcada.svg") 0 0 / 320px 120px repeat-x;
+    filter: invert(1) sepia(0.18) saturate(0.5) brightness(1.05);
+    opacity: 0.20;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Limestone expansion card bridging Act 4 -> Act 5 */
+  #s4-bridge {
+    position: absolute; left: 50%; top: 50%; z-index: 38;
+    width: 1580px; height: 840px; margin-left: -790px; margin-top: -420px;
+    background: var(--surface); border-radius: 26px;
+    opacity: 0; pointer-events: none;
+  }
+
+  /* =====================================================================
+     ACT 5 · THE METER (LIVE INTERACTIVE CALCULATOR) (20.00 – 28.00 s)
+     ===================================================================== */
+  #s5 { z-index: 40; }
+  #meter {
+    position: absolute; left: 50%; top: 120px; width: 1580px; height: 840px;
+    margin-left: -790px; display: grid; grid-template-columns: 0.96fr 1.04fr;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(23,20,15,0.05), 0 42px 110px -42px rgba(23,20,15,0.30);
+  }
+  #meter .m-left {
+    padding: 56px 64px; background: var(--bg);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  #meter .m-badge {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    padding: 8px 18px; border-radius: 999px;
+    border: 1px solid rgba(44, 79, 158, 0.35);
+    font-size: 20px; color: var(--azul); background: rgba(44, 79, 158, 0.05);
+  }
+  #meter .m-badge::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--azul); }
+
+  .m-fields { display: flex; flex-direction: column; gap: 32px; margin-top: 26px; }
+  .m-field label { display: block; font-size: 21px; color: var(--ink); margin-bottom: 12px; }
+  .m-row { display: flex; align-items: center; gap: 22px; }
+  .m-track { flex: 1; height: 3px; background: #c5bba7; position: relative; border-radius: 2px; }
+  .m-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 2px; }
+  .m-thumb {
+    position: absolute; top: -9px; width: 20px; height: 20px; margin-left: -10px;
+    border-radius: 50%; background: var(--ink);
+  }
+  .m-thumb.on { background: var(--azul); box-shadow: 0 0 0 6px rgba(44, 79, 158, 0.20); }
+  .m-input {
+    width: 196px; height: 56px; border-radius: 6px;
+    border: 1px solid rgba(23, 20, 15, 0.22); background: var(--surface);
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    padding: 0 18px; font-size: 26px; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .m-input.on { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(44, 79, 158, 0.18); }
+  .m-input u { text-decoration: none; font-size: 17px; color: var(--dim); min-width: 54px; text-align: left; }
+  .m-foot {
+    margin-top: 20px; font-family: var(--mono); font-size: 15px; color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+
+  #meter .m-right {
+    padding: 54px 66px; display: flex; flex-direction: column; justify-content: flex-start; gap: 30px;
+  }
+  .m-example {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    padding: 10px 18px; border-radius: 10px;
+    background: rgba(44, 79, 158, 0.08); color: var(--azul);
+    font-family: var(--mono); font-size: 17px; letter-spacing: 0.03em;
+  }
+  .m-lbl {
+    margin-top: 26px; display: flex; align-items: center; gap: 14px;
+    font-size: 22px; color: var(--muted);
+  }
+  .m-lbl::before { content: ""; width: 32px; height: 1px; background: var(--faint); }
+  #m-total {
+    margin-top: 8px; font-size: 138px; font-weight: 500;
+    letter-spacing: -0.03em; line-height: 1.0; color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .m-facts {
+    margin-top: 24px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    padding-top: 22px;
+  }
+  .m-fact-k { font-size: 16px; color: var(--dim); }
+  .m-fact-v { margin-top: 6px; font-size: 27px; font-weight: 500; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+
+  #m-bars-box {
+    margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  #m-bars-title {
+    font-family: var(--mono); font-size: 15px; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--dim); margin-bottom: 14px;
+  }
+  .bar-row {
+    font-family: var(--mono); font-size: 18px; line-height: 1.75;
+    color: var(--muted); white-space: pre; display: flex; justify-content: space-between;
+  }
+  .bar-row .b-fill { color: var(--ink); }
+  .bar-row .b-rest { color: #c7beab; }
+  .bar-row.hi { color: var(--azul); font-weight: 700; }
+  .bar-row.hi .b-fill { color: var(--azul); }
+
+  /* =====================================================================
+     ACT 6 · END CARD · TWIN BELL TOWERS RISE (28.00 – 32.00 s)
+     ===================================================================== */
+  #s6 { z-index: 45; }
+  #s6-ring {
+    position: absolute; left: 960px; top: 342px; width: 290px; height: 290px;
+    margin-left: -145px; margin-top: -145px; border-radius: 50%;
+    border: 2px solid var(--azul); opacity: 0; pointer-events: none;
+  }
+  #s6-logo {
+    position: absolute; left: 50%; top: 222px; width: 280px; margin-left: -140px;
+    color: var(--ink);
+  }
+  #s6-word {
+    position: absolute; left: 0; right: 0; top: 552px; text-align: center;
+    font-size: 102px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+  }
+  #s6-tag {
+    position: absolute; left: 0; right: 0; top: 690px; text-align: center;
+    font-size: 36px; font-weight: 400; color: var(--muted);
+  }
+  #s6-rule {
+    position: absolute; left: 960px; top: 780px; height: 1px;
+    background: var(--line); transform: translateX(-50%);
+  }
+  #s6-foot {
+    position: absolute; left: 0; right: 0; top: 816px;
+    display: flex; justify-content: center; align-items: center; gap: 24px;
+    font-family: var(--mono); font-size: 19px; letter-spacing: 0.08em;
+    color: var(--dim); text-transform: uppercase;
+  }
+  #s6-foot .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--azul); }
+
+  /* =====================================================================
+     SHARED MACOS CURSOR (Acts 2 & 5)
+     ===================================================================== */
+  #cursor {
+    position: absolute; left: 0; top: 0; z-index: 80;
+    width: 34px; height: 34px; pointer-events: none; opacity: 0;
+    filter: drop-shadow(0 6px 10px rgba(23, 20, 15, 0.22));
+    transform-origin: 4px 3px;
+  }
+
+  /* =====================================================================
+     INTERACTIVE PREVIEW HUD (hidden when ?render is present)
+     ===================================================================== */
+  #hud {
+    position: fixed; left: 24px; right: 24px; bottom: 20px; z-index: 999;
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 20px; border-radius: 14px;
+    background: rgba(23, 20, 15, 0.86); color: #f1ece2;
+    font-family: var(--mono); font-size: 14px;
+    backdrop-filter: blur(10px);
+  }
+  #hud.hidden { display: none; }
+  #hud button {
+    background: rgba(241,236,226,0.14); color: #f1ece2; border: 0;
+    border-radius: 8px; padding: 6px 14px; font-family: inherit; font-size: 13px;
+    cursor: pointer;
+  }
+  #hud input[type="range"] { flex: 1; accent-color: #7da2f0; cursor: pointer; }
+  #hud-readout { min-width: 240px; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="viewport">
+  <div id="cam">
 
-  <!-- 1 · the sentence -->
-  <div class="layer center" id="s1">
-    <div>
-      <p class="abs" id="s1a" style="position:relative" ><span class="h-xl">We take repetitive work</span></p>
-      <p class="abs" id="s1b" style="position:relative; margin-top: 10px"><span class="h-xl">off your team’s hands.</span></p>
-    </div>
-  </div>
-
-  <!-- 2 · the engraving -->
-  <div class="layer" id="s2">
-    <div class="abs" id="eng"><img src="shots/engraving.png" alt=""></div>
-    <p class="abs tag" id="s2t" style="left: 0; right: 0; justify-content: center; top: 930px;">AI automation in Lisbon, since 2026</p>
-  </div>
-
-  <!-- 3 · from the whole process to one task -->
-  <div class="layer" id="s3">
-    <div class="abs step" id="st0"><p class="when">Before the pilot · the whole process</p><h3>Identify</h3><p>We map the team’s processes and find where hours go into repetitive work.</p></div>
-    <div class="abs step" id="st1"><p class="when">2 to 4 weeks · one workflow</p><h3>Test</h3><p>A pilot on a single workflow, with real data, to see whether it holds.</p></div>
-    <div class="abs step" id="st2"><p class="when">Then, ongoing · the task</p><h3>Go live</h3><p>Connected to the systems you already use, monitored, and maintained.</p></div>
-    <p class="abs" id="scale">×1</p>
-    <p class="abs" id="where">Portugal, the whole process</p>
-    <div class="abs" id="rail"><span id="knob"></span></div>
-    <div class="abs" id="mapbox">
-      <img id="m0" src="shots/map0.png" alt=""><img id="m1" src="shots/map1.png" alt=""><img id="m2" src="shots/map2.png" alt="">
-    </div>
-  </div>
-
-  <!-- 4 · nothing in a black box -->
-  <div class="layer center" id="s4">
-    <div style="margin-top: -260px">
-      <p class="abs h-l" id="s4a" style="position:relative">Nothing sits in a black box.</p>
-      <p class="abs sub" id="s4b" style="position:relative; margin-top: 34px">Every step of the workflow has an owner, a log and a way to switch it off.</p>
-    </div>
-    <div class="abs" id="calcada"></div>
-  </div>
-
-  <!-- 5 · The Meter -->
-  <div class="layer" id="s5">
-    <div class="abs" id="meter">
-      <div class="l">
-        <span class="name">The Meter</span>
-        <div class="field"><label>People doing this work</label><div class="row"><span class="track"><i id="t0i"></i><b id="t0b"></b></span><span class="input" id="f0"><span id="v0"></span><u>people</u></span></div></div>
-        <div class="field"><label>Hours per person per week on repetitive tasks</label><div class="row"><span class="track"><i id="t1i"></i><b id="t1b"></b></span><span class="input" id="f1"><span id="v1"></span><u>h</u></span></div></div>
-        <div class="field"><label>Hourly cost per person (€)</label><div class="row"><span class="track"><i id="t2i"></i><b id="t2b"></b></span><span class="input" id="f2"><span id="v2"></span><u>€/h</u></span></div></div>
-        <div class="field"><label>Share that could be automated (%)</label><div class="row"><span class="track"><i id="t3i"></i><b id="t3b"></b></span><span class="input" id="f3"><span id="v3"></span><u>%</u></span></div></div>
+    <!-- ACT 1 · HOOK & LIVE ASCII ENGRAVING -->
+    <section class="scene" id="s1">
+      <div id="s1-coords">
+        <span>38°42′59″N &nbsp;9°07′51″W</span>
+        <span class="sep"></span>
+        <span>Largo da Graça · Lisbon</span>
+        <span class="sep"></span>
+        <span>Est. 2026</span>
       </div>
-      <div class="r">
-        <p class="example">An example with typical values.</p>
-        <p class="lbl">Cost per year</p>
-        <p id="total">€0</p>
-        <dl class="facts">
-          <div><dt>Per month</dt><dd id="pm">€0</dd></div>
-          <div><dt>Hours per year</dt><dd id="hy">0 h</dd></div>
-        </dl>
+      <div id="s1-rule"></div>
+      <div id="s1-ascii-wrap"><pre id="s1-ascii"></pre></div>
+      <div id="s1-copy">
+        <p class="h1-line" id="s1-l1">
+          <span class="mask"><span id="w1-0">We</span></span><span class="w-gap"></span><span class="mask"><span id="w1-1">take</span></span><span class="w-gap"></span><span id="s1-underline"><span class="mask"><span id="w1-2">repetitive</span></span><span class="w-gap"></span><span class="mask"><span id="w1-3">work</span></span><span id="s1-ul-bar"></span></span>
+        </p>
+        <p class="h1-line" id="s1-l2">
+          <span class="mask"><span id="w2-0">off</span></span><span class="w-gap"></span><span class="mask"><span id="w2-1">your</span></span><span class="w-gap"></span><span class="mask"><span id="w2-2">team’s</span></span><span class="w-gap"></span><span class="mask"><span id="w2-3">hands.</span></span>
+        </p>
       </div>
-    </div>
-  </div>
+      <div id="s1-pill"><span id="s1-pill-in">AI automation in Lisbon · since 2026</span></div>
+    </section>
 
-  <!-- 6 · how it starts -->
-  <div class="layer" id="s6">
-    <p class="abs h-m" id="s6h" style="left: 150px; top: 200px;">How it starts</p>
-    <div class="abs card" id="c0" style="left: 150px"><p class="n">1</p><h4>A conversation</h4><p>About the process and where the hours go.</p></div>
-    <div class="abs card" id="c1" style="left: 710px"><p class="n">2</p><h4>A pilot proposal</h4><p>For a single workflow, with what gets done and when.</p></div>
-    <div class="abs card" id="c2" style="left: 1270px"><p class="n">3</p><h4>The pilot</h4><p>2 to 4 weeks, with real data.</p></div>
-  </div>
+    <!-- ACT 2 · REAL WORKFLOWS IN PRODUCTION -->
+    <section class="scene" id="s2">
+      <div id="s2-left">
+        <p class="diamond-tag" id="s2-tag">What can be automated</p>
+        <h2>
+          <span class="mask"><span id="s2-h1">Real workflows.</span></span><br>
+          <span class="mask"><span id="s2-h2">In production.</span></span>
+        </h2>
+        <p class="lede" id="s2-lede">Built around the systems your team already uses: email, spreadsheets, and invoicing. Not just a prototype.</p>
+        <div class="stat-row" id="s2-stats">
+          <div>
+            <p class="stat-k">Pilot length</p>
+            <p class="stat-v">2 to 4 weeks</p>
+          </div>
+          <div>
+            <p class="stat-k">Code ownership</p>
+            <p class="stat-v">100% yours</p>
+          </div>
+        </div>
+      </div>
 
-  <!-- 7 · end card -->
-  <div class="layer" id="s7">
-    <svg class="abs" id="logo" viewBox="128 144 768 784" aria-hidden="true"><defs><clipPath id="rise"><rect id="riseR" x="128" y="928" width="768" height="784"/></clipPath></defs>
-      <g clip-path="url(#rise)"><path fill="currentColor" fill-rule="evenodd" d="M208 288L288 144L368 288H432V336H400V704L176 784V336H144V288ZM256 528V400Q256 352 288 352Q320 352 320 400V528ZM656 288L736 144L816 288H880V336H848V576L624 640V336H592V288ZM704 528V400Q704 352 736 352Q768 352 768 400V528ZM432 512Q512 448 592 512V648L432 688Z"/></g>
-      <path id="hill" fill="currentColor" d="M128 848L896 624V736L128 928Z"/>
+      <div id="s2-board">
+        <div class="wf-card" id="wf0">
+          <div>
+            <p class="wf-idx">01 · FINANCE</p>
+            <h3>Invoices and bank reconciliation</h3>
+            <p class="wf-pipe">Read PDF &rarr; Match statement &rarr; Book entry</p>
+          </div>
+          <div class="wf-right">
+            <span class="wf-pill" id="wfp0"><span class="dot"></span><span id="wft0">Queued</span></span>
+            <span class="wf-meta">Exceptions flagged</span>
+          </div>
+        </div>
+        <div class="wf-card" id="wf1">
+          <div>
+            <p class="wf-idx">02 · OPERATIONS</p>
+            <h3>Support emails</h3>
+            <p class="wf-pipe">Sort urgency &rarr; Draft reply &rarr; Human review</p>
+          </div>
+          <div class="wf-right">
+            <span class="wf-pill" id="wfp1"><span class="dot"></span><span id="wft1">Queued</span></span>
+            <span class="wf-meta">Human approval</span>
+          </div>
+        </div>
+        <div class="wf-card" id="wf2">
+          <div>
+            <p class="wf-idx">03 · REPORTING</p>
+            <h3>Weekly reports</h3>
+            <p class="wf-pipe">Collect sheets &rarr; Format summary &rarr; Send</p>
+          </div>
+          <div class="wf-right">
+            <span class="wf-pill" id="wfp2"><span class="dot"></span><span id="wft2">Queued</span></span>
+            <span class="wf-meta">On schedule</span>
+          </div>
+        </div>
+        <div class="wf-card" id="wf3">
+          <div>
+            <p class="wf-idx">04 · INTEGRATIONS</p>
+            <h3>Data between systems</h3>
+            <p class="wf-pipe">Extract &rarr; Validate fields &rarr; Sync &amp; monitor</p>
+          </div>
+          <div class="wf-right">
+            <span class="wf-pill" id="wfp3"><span class="dot"></span><span id="wft3">Queued</span></span>
+            <span class="wf-meta">Alert on failure</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3 · LIVE CONTINUOUS ASCII MAP ZOOM -->
+    <section class="scene" id="s3">
+      <div id="s3-left">
+        <div class="z-step" id="zs0">
+          <p class="z-when">01 · Before the pilot · the whole process</p>
+          <h3>Identify</h3>
+          <p>We map your team’s processes and find where hours go into repetitive work.</p>
+        </div>
+        <div class="z-step" id="zs1">
+          <p class="z-when">02 · 2 to 4 weeks · one workflow</p>
+          <h3>Test</h3>
+          <p>A pilot on a single workflow, with real data, to see whether it holds before investing more.</p>
+        </div>
+        <div class="z-step" id="zs2">
+          <p class="z-when">03 · Then, ongoing · the task</p>
+          <h3>Go live</h3>
+          <p>Connected to the systems you already use, monitored, and maintained day to day.</p>
+        </div>
+
+        <div id="s3-scale-wrap">
+          <p id="s3-scale">×1</p>
+          <p id="s3-where">Portugal · the whole process</p>
+          <div id="s3-rail">
+            <span class="rail-tick" style="left: 0%"></span>
+            <span class="rail-tick" style="left: 50%"></span>
+            <span class="rail-tick" style="left: 100%"></span>
+            <span id="s3-rail-fill"></span>
+            <span id="s3-knob"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="s3-mapcard">
+        <div id="s3-map-head">
+          <span>ASCII CARTOGRAPHY · LIVE ZOOM</span>
+          <span id="s3-map-coord">39.60°N  8.10°W</span>
+        </div>
+        <div id="s3-map-stage">
+          <pre id="s3-map-out"></pre>
+          <pre id="s3-map-mark"></pre>
+        </div>
+        <div id="s3-map-foot">
+          <span>© OpenStreetMap contributors · Natural Earth</span>
+          <span id="s3-map-tag">SCALE 1:10M</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AZUL FLOOD BRIDGE (15.62 – 16.45 s) -->
+    <div id="flood"></div>
+
+    <!-- ACT 4 · THE DROP · NOTHING IN A BLACK BOX -->
+    <section class="scene" id="s4">
+      <div id="s4-glow"></div>
+      <div id="s4-wrap">
+        <p id="s4-eyebrow">Built to last · Transparent by design</p>
+        <h2 id="s4-title">
+          <span class="mask"><span id="s4-h1">Nothing sits</span></span><br>
+          <span class="mask"><span id="s4-h2">in a black box.</span></span>
+        </h2>
+        <div id="s4-pillars">
+          <div class="pillar" id="p0">
+            <div class="pillar-top">
+              <span class="pillar-n">01 · ACCOUNTABILITY</span>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"/></svg>
+            </div>
+            <h4>An owner</h4>
+            <p>Every step of the workflow belongs to someone on your team.</p>
+          </div>
+          <div class="pillar" id="p1">
+            <div class="pillar-top">
+              <span class="pillar-n">02 · TRACEABILITY</span>
+              <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            </div>
+            <h4>A full log</h4>
+            <p>Every run documented, monitored, and easy to review.</p>
+          </div>
+          <div class="pillar" id="p2">
+            <div class="pillar-top">
+              <span class="pillar-n">03 · CONTROL</span>
+              <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.8a7.5 7.5 0 1 0 10.4 0"/></svg>
+            </div>
+            <h4>Switch it off</h4>
+            <p>A clean stop on every automation, and code that stays yours.</p>
+          </div>
+        </div>
+      </div>
+      <div id="s4-calcada"></div>
+      <div id="s4-bridge"></div>
+    </section>
+
+    <!-- ACT 5 · THE METER (LIVE INTERACTIVE UI) -->
+    <section class="scene" id="s5">
+      <div id="meter">
+        <div class="m-left">
+          <div>
+            <span class="m-badge">The Meter</span>
+            <div class="m-fields">
+              <div class="m-field">
+                <label>People doing this work</label>
+                <div class="m-row">
+                  <div class="m-track"><span class="m-fill" id="mf0"></span><span class="m-thumb" id="mt0"></span></div>
+                  <div class="m-input" id="mi0"><span id="mv0">0</span><u>people</u></div>
+                </div>
+              </div>
+              <div class="m-field">
+                <label>Hours per person per week on repetitive tasks</label>
+                <div class="m-row">
+                  <div class="m-track"><span class="m-fill" id="mf1"></span><span class="m-thumb" id="mt1"></span></div>
+                  <div class="m-input" id="mi1"><span id="mv1">0</span><u>h</u></div>
+                </div>
+              </div>
+              <div class="m-field">
+                <label>Hourly cost per person (€)</label>
+                <div class="m-row">
+                  <div class="m-track"><span class="m-fill" id="mf2"></span><span class="m-thumb" id="mt2"></span></div>
+                  <div class="m-input" id="mi2"><span id="mv2">0</span><u>€/h</u></div>
+                </div>
+              </div>
+              <div class="m-field">
+                <label>Share that could be automated (%)</label>
+                <div class="m-row">
+                  <div class="m-track"><span class="m-fill" id="mf3"></span><span class="m-thumb" id="mt3"></span></div>
+                  <div class="m-input" id="mi3"><span id="mv3">0</span><u>%</u></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="m-foot">Formula: people × hours/wk × % automatable × 45 weeks × €/h</p>
+        </div>
+
+        <div class="m-right">
+          <div>
+            <span class="m-example">Example data · typical team values</span>
+            <p class="m-lbl">Cost per year</p>
+            <p id="m-total">€0</p>
+            <div class="m-facts">
+              <div><p class="m-fact-k">Per month</p><p class="m-fact-v" id="m-pm">€0</p></div>
+              <div><p class="m-fact-k">Hours per year</p><p class="m-fact-v" id="m-hy">0 h</p></div>
+              <div><p class="m-fact-k">Equivalent to</p><p class="m-fact-v" id="m-fte">0 FTE</p></div>
+            </div>
+          </div>
+
+          <div id="m-bars-box">
+            <p id="m-bars-title">Cost of waiting · cumulative ASCII meter</p>
+            <div class="bar-row" id="br0"></div>
+            <div class="bar-row" id="br1"></div>
+            <div class="bar-row hi" id="br2"></div>
+            <div class="bar-row" id="br3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 6 · END CARD · TWIN BELL TOWERS RISE -->
+    <section class="scene" id="s6">
+      <div id="s6-ring"></div>
+      <svg id="s6-logo" viewBox="128 144 768 784" aria-hidden="true">
+        <defs>
+          <clipPath id="s6-clip"><rect id="s6-clip-r" x="128" y="928" width="768" height="784"/></clipPath>
+        </defs>
+        <g clip-path="url(#s6-clip)">
+          <path id="s6-towers" fill="currentColor" fill-rule="evenodd" d="M208 288L288 144L368 288H432V336H400V704L176 784V336H144V288ZM256 528V400Q256 352 288 352Q320 352 320 400V528ZM656 288L736 144L816 288H880V336H848V576L624 640V336H592V288ZM704 528V400Q704 352 736 352Q768 352 768 400V528ZM432 512Q512 448 592 512V648L432 688Z"/>
+        </g>
+        <path id="s6-hill" fill="currentColor" d="M128 848L896 624V736L128 928Z"/>
+      </svg>
+      <h1 id="s6-word"><span class="mask"><span id="s6-word-in">Graça Labs</span></span></h1>
+      <p id="s6-tag"><span class="mask"><span id="s6-tag-in">Automation that keeps running.</span></span></p>
+      <div id="s6-rule"></div>
+      <div id="s6-foot">
+        <span>38°42′59″N &nbsp;9°07′51″W</span>
+        <span class="dot"></span>
+        <span>Made in Graça, Lisbon</span>
+        <span class="dot"></span>
+        <span>Since 2026</span>
+      </div>
+    </section>
+
+    <!-- SHARED MACOS POINTER CURSOR -->
+    <svg id="cursor" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M4.5 2.5L4.5 22.8L9.8 17.8L13.5 25.5L16.7 24.0L13.0 16.4L19.8 16.4Z"
+            fill="#17140f" stroke="#f8f5ef" stroke-width="2" stroke-linejoin="round"/>
     </svg>
-    <p class="abs" id="word">Graça Labs</p>
-    <p class="abs" id="made">Made in Graça, Lisbon. Founded in 2026.</p>
+
   </div>
+
+  <!-- DETERMINISTIC ARCHITECTURAL LIMESTONE GRAIN -->
+  <svg id="grain" width="1920" height="1080" aria-hidden="true">
+    <filter id="g-noise"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="2026" stitchTiles="stitch"/></filter>
+    <rect width="1920" height="1080" filter="url(#g-noise)"/>
+  </svg>
+</div>
+
+<!-- PREVIEW HUD (hidden in ?render) -->
+<div id="hud" class="hidden">
+  <button id="hud-play">Play</button>
+  <button id="hud-replay">Replay</button>
+  <input id="hud-scrub" type="range" min="0" max="32" step="0.016667" value="0">
+  <span id="hud-readout">00.00s · Bar 01 · Beat 01</span>
 </div>
 
 <script>
 (() => {
-  const DUR = 45;
+  const DUR = 32.0;
+  const BPM = 120;
+  const BEAT = 60 / BPM; // 0.500 s
+  const RAMP = ' .:-=+*LG#%@';
   const $ = id => document.getElementById(id);
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const lin = (t, a, b) => clamp((t - a) / (b - a));
-  const out = p => 1 - Math.pow(1 - p, 3);           // ease-out
-  const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-  const fmt = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 
-  // enter: opacity, 4px blur and 14px rise over 0.7 s; exit shorter and smaller
-  function show(el, t, start, end, { dy = 14, dur = .7, exit = .35, scale = 0 } = {}) {
-    const a = out(lin(t, start, start + dur)), z = out(lin(t, end - exit, end));
-    const o = a * (1 - z);
-    el.style.opacity = o.toFixed(3);
-    const y = (1 - a) * dy - z * 10;
-    const s = scale ? 1 + (1 - a) * scale : 1;
-    el.style.transform = `translateY(${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
-    el.style.filter = o < .999 ? `blur(${((1 - a) * 4 + z * 3).toFixed(2)}px)` : 'none';
+  // =========================================================================
+  // 1. DETERMINISTIC MATH, SEEDED PRNG & CLOSED-FORM SPRINGS
+  // =========================================================================
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
-  function layer(id, t, a, b) { const on = t >= a - .01 && t < b + .01; $(id).style.opacity = on ? 1 : 0; return on; }
 
-  // Taxímetro values (the site's defaults)
-  const V = [ { v: 5, txt: '5', min: 1, max: 100 }, { v: 8, txt: '8', min: 0, max: 60 }, { v: 22, txt: '22', min: 0, max: 120 }, { v: 50, txt: '50', min: 0, max: 100 } ];
+  const clamp = (v, a = 0, b = 1) => v <= a ? a : v >= b ? b : v;
+  const lin = (t, a, b) => t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a);
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const out3 = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - (1 - p) ** 3;
+  const out5 = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - (1 - p) ** 5;
+  const in3 = p => p <= 0 ? 0 : p >= 1 ? 1 : p * p * p;
+  const io3 = p => p <= 0 ? 0 : p >= 1 ? 1 : (p < 0.5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2);
+  const expoOut = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
 
-  window.seek = function (t) {
-    t = ((t % DUR) + DUR) % DUR;
+  // Closed-form unit step response for a damped harmonic oscillator (z >= 0.72)
+  function spring(tau, w = 14.5, z = 0.82) {
+    if (tau <= 0) return 0;
+    if (tau > 12 / (w * z)) return 1;
+    if (z < 1) {
+      const wd = w * Math.sqrt(1 - z * z);
+      return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * tau));
+    }
+    const e = Math.exp(-w * tau);
+    return 1 - e * (1 + w * tau);
+  }
 
-    // 1 · 0–4.6 s
-    if (layer('s1', t, 0, 4.6)) { show($('s1a'), t, .25, 4.6); show($('s1b'), t, 1.35, 4.6); }
+  // Smooth masked text rise helper
+  function maskRise(el, t, t0, w = 13.5, z = 0.82, rot = 2.2) {
+    const p = spring(t - t0, w, z);
+    const y = (1 - p) * 112;
+    const r = (1 - p) * rot;
+    el.style.transform = `translate3d(0, ${y.toFixed(2)}%, 0) rotate(${r.toFixed(3)}deg)`;
+    el.style.opacity = clamp(lin(t, t0, t0 + 0.14), 0, 1).toFixed(3);
+  }
 
-    // 2 · 4.6–10 s: the engraving rises, slow push-in
-    if (layer('s2', t, 4.6, 10)) {
-      const p = lin(t, 4.6, 10), rev = io(lin(t, 4.6, 6.6));
-      const e = $('eng');
-      e.style.opacity = (out(lin(t, 4.6, 5.4)) * (1 - out(lin(t, 9.6, 10)))).toFixed(3);
-      e.style.clipPath = `inset(${((1 - rev) * 100).toFixed(2)}% 0 0 0)`;
-      e.style.transform = `scale(${(1.06 - .06 * out(p)).toFixed(4)})`;
-      show($('s2t'), t, 6.4, 10);
+  const fmtInt = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+  const fmtDec = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+  // =========================================================================
+  // 2. LIVE DETERMINISTIC ASCII ENGRAVING ENGINE (Act 1)
+  // =========================================================================
+  let CELL = 0.6;
+  const eng = { ready: false, cols: 210, rows: 76, lum: null, noise: null, towers: [] };
+
+  function measureCell() {
+    const p = document.createElement('pre');
+    p.style.cssText = 'position:absolute;visibility:hidden;font-family:"IBM Plex Mono",monospace;font-size:100px;line-height:1';
+    p.textContent = 'G'.repeat(50);
+    document.body.appendChild(p);
+    CELL = p.getBoundingClientRect().width / 50 / 100 || 0.6;
+    p.remove();
+  }
+
+  function initEngraving(img) {
+    const [cx, cy, cw, ch] = [0.02, 0.0, 0.64, 0.56];
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const sw = iw * cw, sh = ih * ch;
+    const cols = 196;
+    const baseRows = Math.round(cols * (sh / sw) * CELL);
+    const pad = Math.round(baseRows * 0.16);
+    const S = 4, bw = Math.round(cols * CELL * S), bh = baseRows * S;
+    const big = document.createElement('canvas'); big.width = bw; big.height = bh;
+    const bg = big.getContext('2d');
+    bg.fillStyle = '#000'; bg.fillRect(0, 0, bw, bh);
+    bg.drawImage(img, iw * cx, ih * cy, sw, sh, 0, 0, bw, bh);
+    const small = document.createElement('canvas'); small.width = cols; small.height = baseRows;
+    const sg = small.getContext('2d', { willReadFrequently: true });
+    sg.imageSmoothingQuality = 'high';
+    sg.drawImage(big, 0, 0, cols, baseRows);
+    const px = sg.getImageData(0, 0, cols, baseRows).data;
+    const totalRows = baseRows + pad;
+    const lum = new Float32Array(cols * totalRows);
+    for (let i = 0; i < cols * baseRows; i++) {
+      const raw = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) / 255;
+      lum[pad * cols + i] = Math.min(1, Math.max(0, (raw - 0.06) / 0.94) ** 0.62 * 1.12);
+    }
+    const rnd = mulberry32(1926);
+    const noise = new Float32Array(lum.length);
+    for (let i = 0; i < noise.length; i++) noise[i] = rnd();
+
+    // Locate twin bell tower peaks
+    const top = new Array(cols).fill(totalRows);
+    for (let x = 0; x < cols; x++) {
+      for (let y = 0; y < totalRows; y++) {
+        if (lum[y * cols + x] > 0.30) { top[x] = y; break; }
+      }
+    }
+    const order = [...top.keys()].sort((a, b) => top[a] - top[b]);
+    const a = order[0], b = order.find(x => Math.abs(x - a) > cols * 0.08);
+    eng.cols = cols; eng.rows = totalRows; eng.lum = lum; eng.noise = noise;
+    eng.towers = [a, b].filter(x => x != null).map(x => ({ x, y: top[x], max: 32 }));
+    const fontPx = 1420 / (cols * CELL);
+    $('s1-ascii').style.fontSize = fontPx.toFixed(2) + 'px';
+    eng.ready = true;
+  }
+
+  function renderEngraving(t) {
+    if (!eng.ready) return;
+    const { cols, rows, lum, noise, towers } = eng;
+    const n = RAMP.length - 1;
+    // Engraving reveals starting at t = 1.65s -> full by 2.95s
+    const intro = lin(t, 1.55, 2.85);
+    const sweep = lerp(-0.25, 1.55, lin(t, 2.0, 4.1));
+    // Bell rings fire cleanly on Beat 5 (2.50s) and Beat 6 (3.00s)
+    const rings = [];
+    if (towers[0] && t >= 2.50) rings.push({ x: towers[0].x, y: towers[0].y, age: t - 2.50, max: 30 });
+    if (towers[1] && t >= 3.00) {
+      rings.push({ x: towers[1].x, y: towers[1].y, age: t - 3.00, max: 34 });
+      if (t >= 3.22) rings.push({ x: towers[1].x, y: towers[1].y, age: t - 3.22, max: 30 });
+    }
+    let s = '';
+    const tMs = t * 1000;
+    for (let y = 0; y < rows; y++) {
+      const wind = y > rows * 0.42 ? Math.round(Math.sin(t * 2.4 + y * 0.22) * 1.1 * ((y / rows) - 0.42) * 2.0) : 0;
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        const sx = x + wind < 0 ? 0 : x + wind >= cols ? cols - 1 : x + wind;
+        let v = lum[y * cols + sx];
+        let ring = 0;
+        for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+          const r = rings[rIdx];
+          const rad = r.age * 24;
+          if (rad > r.max) continue;
+          const dx = (x - r.x) * CELL, dy = y - r.y;
+          const d = Math.hypot(dx, dy);
+          const off = Math.abs(d - rad);
+          if (off < 1.5) ring += (1 - off / 1.5) * Math.pow(1 - rad / r.max, 1.4) * 0.65;
+        }
+        if (v < 0.035 && ring < 0.12) { s += ' '; continue; }
+        if (v < 0.035) { s += ring > 0.34 ? '+' : ring > 0.22 ? ':' : '.'; continue; }
+        if (intro < 1) {
+          const k = noise[i] * 0.34 + (x / cols) * 0.44 + (1 - y / rows) * 0.22;
+          if (intro < k * 0.84) { s += ' '; continue; }
+          if (intro < k * 0.84 + 0.14) {
+            s += RAMP[1 + ((noise[i] * 997 + (t * 22 | 0)) | 0) % n];
+            continue;
+          }
+        }
+        v += Math.sin(t * 2.2 + noise[i] * 40) * 0.065;
+        const u = x / cols + (y / rows) * 0.32;
+        v += 0.24 * Math.exp(-(((u - sweep) / 0.065) ** 2));
+        v += ring;
+        s += RAMP[Math.max(1, Math.min(n, Math.round(v * n)))];
+      }
+      s += '\n';
+    }
+    $('s1-ascii').textContent = s;
+  }
+
+  // =========================================================================
+  // 3. LIVE CONTINUOUS ASCII MAP ENGINE (Act 3)
+  // =========================================================================
+  const mapEng = {
+    ready: false, cols: 64, rows: 36, geo: null, streets: null, noise: null,
+    big: document.createElement('canvas'), small: document.createElement('canvas'),
+    lastKey: ''
+  };
+
+  function unpackGeo(geo) {
+    if (!geo.origin) return geo;
+    const [ox, oy] = geo.origin, k = geo.scale;
+    const conv = flat => {
+      const o = [];
+      for (let i = 0; i < flat.length; i += 2) o.push([ox + flat[i] / k, oy + flat[i + 1] / k]);
+      return o;
+    };
+    for (const key of ['streets', 'paths', 'buildings', 'green', 'church']) {
+      if (geo[key]) geo[key] = geo[key].map(conv);
+    }
+    return geo;
+  }
+
+  function initMap(land, streets) {
+    mapEng.geo = unpackGeo(land);
+    mapEng.streets = unpackGeo(streets);
+    const cols = 64;
+    const fontPx = 756 / (cols * CELL);
+    const rows = Math.floor(718 / fontPx);
+    mapEng.cols = cols; mapEng.rows = rows;
+    $('s3-map-out').style.fontSize = fontPx.toFixed(2) + 'px';
+    $('s3-map-mark').style.fontSize = fontPx.toFixed(2) + 'px';
+    const rnd = mulberry32(2026);
+    mapEng.noise = new Float32Array(cols * rows);
+    for (let i = 0; i < mapEng.noise.length; i++) mapEng.noise[i] = rnd();
+    mapEng.ready = true;
+  }
+
+  function renderMap(s, t) {
+    if (!mapEng.ready) return;
+    const { cols, rows, geo, streets, noise, big, small } = mapEng;
+    // Smooth logarithmic zoom across 3 stops: 13° (×1) -> 0.5° (×26) -> 0.0052° (×2,500)
+    const q = clamp((s - 0.03) / 0.94, 0, 1);
+    const keys = [[0, Math.log(13)], [0.5, Math.log(0.5)], [1, Math.log(0.0052)]];
+    const [a, b] = q < 0.5 ? [keys[0], keys[1]] : [keys[1], keys[2]];
+    const span = Math.exp(a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0]));
+    const G = [-9.1310, 38.7165], C = [-8.1, 39.6], kFrac = span / 13;
+    const lon = G[0] + (C[0] - G[0]) * kFrac;
+    const lat = G[1] + (C[1] - G[1]) * kFrac;
+    const cos = Math.cos(lat * Math.PI / 180);
+    const streetAlpha = clamp((0.08 - span) / 0.05, 0, 1);
+
+    // Update numeric magnification & coordinate HUD
+    const mag = 13 / span;
+    const magDisp = mag < 100 ? Math.round(mag) : Math.round(mag / 25) * 25;
+    $('s3-scale').textContent = '×' + fmtInt.format(Math.max(1, magDisp));
+    $('s3-where').textContent = span > 1.5
+      ? 'Portugal · the whole process'
+      : span > 0.03
+        ? 'Lisbon · one workflow'
+        : 'Largo da Graça · the task';
+    $('s3-map-coord').textContent = `${lat.toFixed(3)}°N  ${Math.abs(lon).toFixed(3)}°W`;
+    $('s3-map-tag').textContent = span > 1.5 ? 'NATURAL EARTH 1:10M' : span > 0.03 ? 'TAGUS ESTUARY' : 'OSM STREET GRID';
+
+    // Rasterize vectors to 4x oversampled canvas
+    const S = 4, w = Math.round(cols * CELL * S), h = rows * S;
+    if (big.width !== w || big.height !== h) { big.width = w; big.height = h; }
+    const g = big.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    const scaleK = w / (span * cos);
+    const pt = ([x, y]) => [w / 2 + (x - lon) * cos * scaleK, h / 2 - (y - lat) * scaleK];
+    const trace = ring => {
+      for (let i = 0; i < ring.length; i++) {
+        const [px, py] = pt(ring[i]);
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+    };
+
+    const landVal = Math.round(24 * (1 - streetAlpha));
+    g.beginPath(); geo.land.forEach(r => { trace(r); g.closePath(); });
+    g.fillStyle = `rgb(${landVal},${landVal},${landVal})`; g.fill('evenodd');
+    g.strokeStyle = 'rgb(255,255,255)'; g.lineWidth = Math.max(3, w / 68); g.stroke();
+    g.beginPath(); geo.border.forEach(trace);
+    g.setLineDash([w / 60, w / 70]); g.strokeStyle = 'rgb(190,190,190)'; g.lineWidth = Math.max(2, w / 160); g.stroke();
+    g.setLineDash([]);
+
+    if (streetAlpha > 0) {
+      g.beginPath(); streets.streets.forEach(trace);
+      g.strokeStyle = `rgba(145,145,145,${streetAlpha.toFixed(3)})`;
+      g.lineWidth = Math.max(3, w / 138); g.lineCap = g.lineJoin = 'round'; g.stroke();
+      g.beginPath(); streets.church.forEach(r => { trace(r); g.closePath(); });
+      g.fillStyle = `rgba(255,255,255,${streetAlpha.toFixed(3)})`; g.fill();
+      g.strokeStyle = `rgba(255,255,255,${streetAlpha.toFixed(3)})`; g.lineWidth = Math.max(3, w / 120); g.stroke();
     }
 
-    // 3 · 10–21 s: Portugal ×1 → Lisboa ×26 → Graça ×2,500
-    if (layer('s3', t, 10, 21)) {
-      const p = lin(t, 10.4, 20.2);
-      const z = Math.exp(Math.log(1) + (Math.log(2500)) * io(p));     // ×1 → ×2,500, smooth in log
-      $('scale').textContent = '×' + fmt.format(z < 10 ? Math.round(z) : z < 100 ? Math.round(z) : Math.round(z / 50) * 50);
-      $('where').textContent = z < 8 ? 'Portugal, the whole process' : z < 400 ? 'Lisbon, one workflow' : 'Largo da Graça, the task';
-      $('knob').style.left = (p * 100).toFixed(2) + '%';
-      ['scale', 'where', 'rail', 'mapbox'].forEach(id => show($(id), t, 10, 21, { dy: 10 }));
-      // three captures, each pushed in and cross-faded into the next
-      const seg = [[10, 13.9], [13.4, 17.4], [16.9, 21]];
-      seg.forEach(([a, b], i) => {
-        const im = $('m' + i);
-        const fin = i === 0 ? 1 : out(lin(t, a, a + .6)), fout = i === 2 ? 1 : 1 - lin(t, b - .5, b);
-        im.style.opacity = (fin * fout).toFixed(3);
-        im.style.transform = `scale(${(1 + .14 * lin(t, a, b)).toFixed(4)})`;
-      });
-      show($('st0'), t, 10.2, 13.6); show($('st1'), t, 13.6, 17.1); show($('st2'), t, 17.1, 21);
+    if (small.width !== cols || small.height !== rows) { small.width = cols; small.height = rows; }
+    const sg = small.getContext('2d', { willReadFrequently: true });
+    sg.imageSmoothingQuality = 'high';
+    sg.drawImage(big, 0, 0, cols, rows);
+    const px = sg.getImageData(0, 0, cols, rows).data;
+
+    // Pin & label
+    let pin, label, isShape = false;
+    if (span > 1.5) { pin = [-9.139, 38.722]; label = 'Lisbon'; }
+    else if (span > 0.03) { pin = [-9.1307, 38.7163]; label = 'Graça'; }
+    else { pin = [-9.13095, 38.71639]; label = '◂ Graça Church'; isShape = true; }
+    const [mxRaw, myRaw] = pt(pin);
+    const mx = Math.round(mxRaw / w * cols);
+    const my = Math.round(myRaw / h * rows);
+
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(' '));
+    const put = (x, y, c) => { if (x >= 0 && x < cols && y >= 0 && y < rows) grid[y][x] = c; };
+    if (!isShape) {
+      const r = 1.6 + ((t * 1.0) % 1) * 2.6;
+      for (let ang = 0; ang < Math.PI * 2; ang += Math.PI / 6) {
+        put(Math.round(mx + Math.cos(ang) * r * 1.65), Math.round(my + Math.sin(ang) * r * 0.9), '·');
+      }
+      put(mx - 1, my, '['); put(mx, my, '@'); put(mx + 1, my, ']');
+    }
+    const lx = isShape ? mx + 6 : mx + 5;
+    const ly = isShape ? my : my - 2;
+    for (let i = 0; i < label.length; i++) put(lx + i, ly, label[i]);
+
+    const hole = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const c = grid[y][x];
+        if (c !== ' ' && c !== '·') {
+          for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < cols) hole[y * cols + x + dx] = 1;
+        }
+      }
     }
 
-    // 4 · 21–26 s
-    if (layer('s4', t, 21, 26)) {
-      show($('s4a'), t, 21.2, 26); show($('s4b'), t, 22.1, 26);
-      const c = $('calcada');
-      c.style.opacity = (out(lin(t, 21.4, 22.4)) * (1 - lin(t, 25.6, 26))).toFixed(3);
-      c.style.backgroundPosition = `${(-(t - 21) * 90).toFixed(1)}px 0`;
+    const n = RAMP.length - 1;
+    let outStr = '';
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        let v = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) / 255;
+        if (v < 0.035 || hole[i]) { outStr += ' '; continue; }
+        if (v < 0.10) { outStr += (v > 0.03 && noise[i] < 0.55) ? '.' : ' '; continue; }
+        v += Math.sin(t * 2.0 + noise[i] * 36) * 0.03;
+        outStr += RAMP[Math.max(1, Math.min(n, Math.round(v * n)))];
+      }
+      outStr += '\n';
+    }
+    $('s3-map-out').textContent = outStr;
+    $('s3-map-mark').textContent = grid.map(r => r.join('')).join('\n');
+  }
+
+  // =========================================================================
+  // 4. CAMERA RIG (Log-space zoom + beat punches after drop)
+  // =========================================================================
+  function getCamera(t) {
+    // Subtle continuous camera breathing & pushes (never zoom in/out back-to-back)
+    let logZ = 0, x = 0, y = 0;
+
+    if (t < 4.0) {
+      // Gentle editorial pull-in across Hook & Engraving
+      logZ = lerp(Math.log(1.035), Math.log(1.0), out3(lin(t, 0, 2.6)));
+    } else if (t < 8.0) {
+      // Act 2: calm steady push
+      logZ = lerp(Math.log(1.0), Math.log(1.022), io3(lin(t, 4.0, 7.8)));
+    } else if (t < 16.0) {
+      // Act 3: subtle intensifying push into the map zoom
+      logZ = lerp(Math.log(1.0), Math.log(1.032), io3(lin(t, 8.0, 15.6)));
+    } else if (t < 20.0) {
+      // Act 4: DROP! Crisp beat punch + poised settle
+      const dropPunch = 0.024 * Math.exp(-10 * (t - 16.0));
+      const beatPhase = (t - 16.0) % BEAT;
+      const barPhase = (t - 16.0) % (BEAT * 4);
+      const pulse = 0.005 * Math.exp(-15 * beatPhase) + 0.008 * Math.exp(-12 * barPhase);
+      logZ = Math.log(1.0 + dropPunch + pulse);
+    } else if (t < 28.0) {
+      // Act 5: Push gently toward The Meter result column as €19,800 counts up
+      const pushIn = io3(lin(t, 23.2, 25.0));
+      const pullOut = io3(lin(t, 26.8, 27.8));
+      const k = pushIn * (1 - pullOut);
+      logZ = lerp(0, Math.log(1.042), k);
+      x = lerp(0, -48, k);
+      y = lerp(0, 6, k);
+      const beatPhase = (t - 20.0) % BEAT;
+      logZ += Math.log(1 + 0.004 * Math.exp(-16 * beatPhase));
+    } else {
+      // Act 6: Dignified slow breath into final logo lock
+      logZ = lerp(Math.log(1.022), Math.log(1.0), out3(lin(t, 28.0, 31.4)));
     }
 
-    // 5 · 26–34.5 s: The Meter, typed in, then counted up
-    if (layer('s5', t, 26, 34.5)) {
-      show($('meter'), t, 26, 34.5, { dy: 24, scale: .02 });
-      const typeAt = [26.9, 27.7, 28.5, 29.3];
-      let vals = [];
-      V.forEach((f, i) => {
-        const k = lin(t, typeAt[i], typeAt[i] + .55);
-        const chars = Math.round(k * f.txt.length);
-        const typing = t >= typeAt[i] && t < typeAt[i] + .8;
-        $('v' + i).innerHTML = f.txt.slice(0, chars) + (typing ? '<span class="caret"></span>' : '');
-        $('f' + i).classList.toggle('on', typing);
-        const slide = out(lin(t, typeAt[i] + .2, typeAt[i] + .9));
-        const pos = ((f.v - f.min) / (f.max - f.min)) * slide * 100;
-        $('t' + i + 'i').style.width = pos + '%'; $('t' + i + 'b').style.left = pos + '%';
-        vals.push(t >= typeAt[i] + .55 ? f.v : 0);
-      });
-      const ready = vals.every(Boolean);
-      const count = out(lin(t, 30.1, 32.3));
-      const hours = 5 * 8 * .5 * 45, year = hours * 22;               // 900 h, €19,800 (site defaults, 45 weeks)
-      $('total').textContent = '€' + fmt.format(ready ? Math.round(year * count / 10) * 10 : 0);
-      $('pm').textContent = '€' + fmt.format(ready ? Math.round(year / 12 * count) : 0);
-      $('hy').textContent = fmt.format(ready ? Math.round(hours * count) : 0) + ' h';
+    const z = Math.exp(logZ);
+    return { z, x, y };
+  }
+
+  // =========================================================================
+  // 5. SCENE VISIBILITY HELPER
+  // =========================================================================
+  function setScene(id, on, opacity = 1, tx = 0, ty = 0, scale = 1) {
+    const el = $(id);
+    if (!on || opacity <= 0.001) {
+      el.style.visibility = 'hidden';
+      el.style.opacity = '0';
+      return false;
+    }
+    el.style.visibility = 'visible';
+    el.style.opacity = opacity.toFixed(4);
+    el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+    return true;
+  }
+
+  // =========================================================================
+  // 6. MASTER TIMELINE — window.seek(t)
+  // =========================================================================
+  const METER_SPEC = [
+    { val: 5,  min: 1, max: 100, t0: 20.48, dur: 0.56, x0: 234, x1: 250, y: 318 },
+    { val: 8,  min: 0, max: 60,  t0: 21.22, dur: 0.56, x0: 234, x1: 288, y: 444 },
+    { val: 22, min: 0, max: 120, t0: 21.96, dur: 0.56, x0: 234, x1: 308, y: 570 },
+    { val: 50, min: 0, max: 100, t0: 22.70, dur: 0.58, x0: 234, x1: 432, y: 696 },
+  ];
+
+  function calibrateSliderCoords() {
+    // Temporarily unhide s5 with zero opacity to read exact track pixel geometry at cam=1
+    const s5 = $('s5');
+    const prevV = s5.style.visibility, prevO = s5.style.opacity, prevT = s5.style.transform;
+    s5.style.visibility = 'visible'; s5.style.opacity = '0'; s5.style.transform = 'none';
+    const tracks = s5.querySelectorAll('.m-track');
+    tracks.forEach((tr, i) => {
+      const r = tr.getBoundingClientRect();
+      const f = METER_SPEC[i];
+      const frac = (f.val - f.min) / (f.max - f.min);
+      f.x0 = r.left + 2;
+      f.x1 = r.left + r.width * frac;
+      f.y = r.top + r.height / 2;
+    });
+    s5.style.visibility = prevV; s5.style.opacity = prevO; s5.style.transform = prevT;
+  }
+
+  const WF_DATA = [
+    { done: 'Matched',     at: 5.20 },
+    { done: 'Draft ready', at: 6.05 },
+    { done: 'Sent 09:00',  at: 6.85 },
+    { done: 'Verified',    at: 7.35 },
+  ];
+
+  window.seek = function seek(tRaw) {
+    const t = clamp(tRaw, 0, DUR);
+
+    // Camera transform
+    const cam = getCamera(t);
+    $('cam').style.transform = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) scale(${cam.z.toFixed(5)})`;
+
+    // Cursor default hidden; Acts 2 & 5 override
+    let curOn = false, curX = 960, curY = 540, curScale = 1, curOp = 0;
+
+    // -----------------------------------------------------------------------
+    // ACT 1 · 0.00 – 4.10 s · HOOK & LIVE ASCII ENGRAVING
+    // -----------------------------------------------------------------------
+    {
+      const exitP = io3(lin(t, 3.68, 4.08));
+      const on = setScene('s1', t < 4.10, 1 - exitP, -exitP * 140, 0, 1);
+      if (on) {
+        // Hairline rule draws from center
+        const ruleP = spring(t - 0.04, 15, 0.85);
+        $('s1-rule').style.width = (ruleP * 560).toFixed(1) + 'px';
+
+        // Coordinates slide in softly
+        const coordP = spring(t - 0.08, 13, 0.86);
+        $('s1-coords').style.opacity = clamp(lin(t, 0.06, 0.36), 0, 1).toFixed(3);
+        $('s1-coords').style.transform = `translate3d(0, ${((1 - coordP) * 14).toFixed(2)}px, 0)`;
+
+        // Word-by-word masked serif rise (55ms stagger) — fast hook inside first second!
+        ['w1-0', 'w1-1', 'w1-2', 'w1-3'].forEach((id, i) => maskRise($(id), t, 0.26 + i * 0.06, 14.0, 0.82, 2.4));
+        ['w2-0', 'w2-1', 'w2-2', 'w2-3'].forEach((id, i) => maskRise($(id), t, 0.78 + i * 0.06, 14.0, 0.82, 2.4));
+
+        // Azulejo underline beneath "repetitive work"
+        const ulP = spring(t - 1.24, 15, 0.84);
+        $('s1-ul-bar').style.width = (ulP * 100).toFixed(2) + '%';
+
+        // Headline shifts smoothly downward to give the living Graça ASCII engraving majestic room above
+        const shiftP = spring(t - 1.62, 10.5, 0.86);
+        $('s1-copy').style.transform = `translate3d(0, ${(shiftP * 246).toFixed(2)}px, 0) scale(${(1 - shiftP * 0.09).toFixed(4)})`;
+
+        // Live ASCII Engraving scrambles alive at t = 1.55s
+        const ascOp = clamp(lin(t, 1.55, 2.15), 0, 1);
+        $('s1-ascii-wrap').style.opacity = ascOp.toFixed(3);
+        $('s1-ascii-wrap').style.transform = `translate3d(0, ${((1 - out3(lin(t, 1.55, 2.7))) * 26).toFixed(2)}px, 0)`;
+        if (ascOp > 0.005) renderEngraving(t);
+
+        // Bottom Lisbon pill
+        const pillP = spring(t - 2.35, 14, 0.82);
+        $('s1-pill').style.opacity = clamp(lin(t, 2.32, 2.65), 0, 1).toFixed(3);
+        $('s1-pill').style.transform = `translate3d(0, ${((1 - pillP) * 26).toFixed(2)}px, 0)`;
+      }
     }
 
-    // 6 · 34.5–40 s
-    if (layer('s6', t, 34.5, 40)) {
-      show($('s6h'), t, 34.6, 40);
-      [0, 1, 2].forEach(i => show($('c' + i), t, 35.1 + i * .1 * 3.4, 40, { dy: 18 }));
+    // -----------------------------------------------------------------------
+    // ACT 2 · 3.85 – 8.15 s · REAL WORKFLOWS IN PRODUCTION
+    // -----------------------------------------------------------------------
+    {
+      const enterP = io3(lin(t, 3.80, 4.22));
+      const exitP = io3(lin(t, 7.68, 8.12));
+      const tx = (1 - enterP) * 160 - exitP * 180;
+      const on = setScene('s2', t >= 3.78 && t <= 8.15, enterP * (1 - exitP), tx, 0, 1);
+      if (on) {
+        const tagP = spring(t - 4.02, 15, 0.84);
+        $('s2-tag').style.opacity = clamp(lin(t, 4.0, 4.25), 0, 1).toFixed(3);
+        $('s2-tag').style.transform = `translate3d(0, ${((1 - tagP) * 16).toFixed(2)}px, 0)`;
+
+        maskRise($('s2-h1'), t, 4.10, 13.5, 0.82, 2.0);
+        maskRise($('s2-h2'), t, 4.28, 13.5, 0.82, 2.0);
+
+        const ledeP = spring(t - 4.55, 13, 0.86);
+        $('s2-lede').style.opacity = clamp(lin(t, 4.52, 4.85), 0, 1).toFixed(3);
+        $('s2-lede').style.transform = `translate3d(0, ${((1 - ledeP) * 20).toFixed(2)}px, 0)`;
+
+        const statP = spring(t - 4.95, 13, 0.86);
+        $('s2-stats').style.opacity = clamp(lin(t, 4.92, 5.25), 0, 1).toFixed(3);
+        $('s2-stats').style.transform = `translate3d(0, ${((1 - statP) * 18).toFixed(2)}px, 0)`;
+
+        // 4 workflow cards cascade on beats 9, 10, 11, 12 (4.5, 5.0, 5.5, 6.0)
+        // Determine which ONE card is highlighted right now
+        let activeIdx = -1;
+        if (t >= 5.15 && t < 6.00) activeIdx = 0;
+        else if (t >= 6.00 && t < 6.80) activeIdx = 1;
+        else if (t >= 6.80 && t < 7.35) activeIdx = 2;
+        else if (t >= 7.35) activeIdx = 3;
+
+        for (let i = 0; i < 4; i++) {
+          const ct0 = 4.35 + i * 0.22;
+          const cp = spring(t - ct0, 17.5, 0.84);
+          const card = $('wf' + i);
+          const isAct = i === activeIdx;
+          const isDone = t >= WF_DATA[i].at;
+          card.style.opacity = clamp(lin(t, ct0, ct0 + 0.18), 0, 1).toFixed(3);
+          card.style.transform = `translate3d(${((1 - cp) * 58).toFixed(2)}px, 0, 0) scale(${isAct ? 1.015 : 1})`;
+          card.style.setProperty('--active', isAct ? '1' : isDone ? '0.32' : '0');
+          card.style.borderColor = isAct ? 'rgba(44, 79, 158, 0.42)' : 'rgba(23, 20, 15, 0.12)';
+          const pill = $('wfp' + i);
+          pill.classList.toggle('on', isDone);
+          $('wft' + i).textContent = isDone ? WF_DATA[i].done : 'Queued';
+        }
+
+        // Cursor glides across the workflow cards (5.0 -> 7.6s)
+        if (t >= 4.95 && t <= 7.75) {
+          curOn = true;
+          curOp = clamp(lin(t, 4.95, 5.20), 0, 1) * (1 - lin(t, 7.48, 7.75));
+          const p0 = io3(lin(t, 4.95, 5.22));
+          const p1 = io3(lin(t, 5.78, 6.05));
+          const p2 = io3(lin(t, 6.58, 6.85));
+          const p3 = io3(lin(t, 7.12, 7.36));
+          curX = lerp(1760, 1545, p0) + lerp(0, -18, p1) + lerp(0, 14, p2) + lerp(0, -8, p3);
+          curY = lerp(290, 245, p0) + lerp(0, 198, p1) + lerp(0, 198, p2) + lerp(0, 196, p3);
+          // Click press dips
+          const clicks = [5.20, 6.05, 6.85, 7.35];
+          for (const ct of clicks) {
+            if (t >= ct - 0.05 && t <= ct + 0.12) {
+              const dp = Math.sin(clamp((t - (ct - 0.05)) / 0.17, 0, 1) * Math.PI);
+              curScale = 1 - 0.16 * dp;
+            }
+          }
+        }
+      }
     }
 
-    // 7 · 40–45 s: the towers rise from the hill
-    if (layer('s7', t, 40, 45.01)) {
-      const h = $('hill'); h.style.opacity = out(lin(t, 40, 40.6));
-      const r = io(lin(t, 40.3, 41.6));
-      $('riseR').setAttribute('y', (928 - r * 784).toFixed(1));
-      show($('word'), t, 41.4, 46); show($('made'), t, 42.1, 46);
+    // -----------------------------------------------------------------------
+    // ACT 3 · 7.90 – 16.05 s · LIVE CONTINUOUS ASCII MAP ZOOM
+    // -----------------------------------------------------------------------
+    {
+      const enterP = io3(lin(t, 7.82, 8.28));
+      const on = setScene('s3', t >= 7.80 && t <= 16.06, enterP, (1 - enterP) * 140, 0, 1);
+      if (on) {
+        // Zoom progress: smooth continuous journey across 8.10 -> 15.60s (never stalls!)
+        const rawP = lin(t, 8.10, 15.60);
+        // Gentle easing that lets viewer savour Portugal -> Lisbon -> Graça
+        const zoomS = io3(rawP);
+        renderMap(zoomS, t);
+
+        $('s3-rail-fill').style.width = (zoomS * 100).toFixed(2) + '%';
+        $('s3-knob').style.left = (zoomS * 100).toFixed(2) + '%';
+
+        // 3 editorial step blocks swapping cleanly with seamless overlap (zero empty gap!)
+        const steps = [
+          { id: 'zs0', a: 8.00,  b: 10.52 },
+          { id: 'zs1', a: 10.38, b: 13.02 },
+          { id: 'zs2', a: 12.88, b: 16.10 },
+        ];
+        steps.forEach((st, idx) => {
+          const el = $(st.id);
+          const fin = spring(t - st.a, 15, 0.84);
+          const fout = idx === 2 ? 0 : out3(lin(t, st.b - 0.22, st.b));
+          const op = clamp(lin(t, st.a, st.a + 0.18), 0, 1) * (1 - fout);
+          el.style.opacity = op.toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - fin) * 30 - fout * 24).toFixed(2)}px, 0)`;
+        });
+
+        // Subtle entrance for bottom scale readout & map card
+        const cardP = spring(t - 7.92, 12.5, 0.86);
+        $('s3-mapcard').style.transform = `translate3d(0, ${((1 - cardP) * 36).toFixed(2)}px, 0) scale(${(0.96 + 0.04 * cardP).toFixed(4)})`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // AZUL FLOOD BRIDGE (15.62 – 16.46 s) — Clears farthest corner by 16.00 s!
+    // -----------------------------------------------------------------------
+    {
+      const fl = $('flood');
+      if (t >= 15.60 && t <= 16.46) {
+        // Origin = Graça Church pin inside map card (~1380, 540). Farthest corner (0,0) = hypot(1380,540) = 1482px -> maxR = 1800px
+        const expand = io3(lin(t, 15.62, 15.99));
+        const fade = out3(lin(t, 16.04, 16.44));
+        const size = 3600;
+        fl.style.left = '1380px';
+        fl.style.top = '540px';
+        fl.style.width = size + 'px';
+        fl.style.height = size + 'px';
+        fl.style.opacity = (clamp(lin(t, 15.62, 15.68), 0, 1) * (1 - fade)).toFixed(4);
+        fl.style.transform = `translate(-50%, -50%) scale(${(0.015 + expand * 0.985).toFixed(5)})`;
+      } else {
+        fl.style.opacity = '0';
+        fl.style.transform = 'translate(-50%, -50%) scale(0)';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 4 · 16.00 – 20.06 s · THE DROP · NOTHING IN A BLACK BOX
+    // -----------------------------------------------------------------------
+    {
+      const on = setScene('s4', t >= 15.99 && t <= 20.08, 1, 0, 0, 1);
+      if (on) {
+        // Residual azulejo bloom settling cleanly into deep ink
+        const glowOp = 1 - out3(lin(t, 16.05, 17.6));
+        $('s4-glow').style.opacity = (0.35 + 0.65 * glowOp).toFixed(3);
+
+        const eyP = spring(t - 16.02, 15, 0.82);
+        $('s4-eyebrow').style.opacity = clamp(lin(t, 16.0, 16.22), 0, 1).toFixed(3);
+        $('s4-eyebrow').style.transform = `translate3d(0, ${((1 - eyP) * 18).toFixed(2)}px, 0)`;
+
+        // Drop headline slams in cleanly on Beat 32 & Beat 33
+        maskRise($('s4-h1'), t, 16.02, 14.5, 0.80, 2.0);
+        maskRise($('s4-h2'), t, 16.46, 14.5, 0.80, 2.0);
+
+        // 3 transparent governance pillars on Beats 35, 36, 37 (17.5, 18.0, 18.5)
+        [0, 1, 2].forEach(i => {
+          const pt0 = 17.38 + i * 0.36;
+          const pp = spring(t - pt0, 16, 0.82);
+          const el = $('p' + i);
+          el.style.opacity = clamp(lin(t, pt0, pt0 + 0.20), 0, 1).toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - pp) * 44).toFixed(2)}px, 0)`;
+        });
+
+        // Continuous Lisbon calçada wave scrolling smoothly along bottom
+        $('s4-calcada').style.backgroundPosition = `${(-(t - 16.0) * 115).toFixed(1)}px 0`;
+        $('s4-calcada').style.opacity = (0.22 * clamp(lin(t, 16.15, 16.7), 0, 1)).toFixed(3);
+
+        // Limestone card expansion bridging Act 4 -> Act 5 (19.62 -> 20.02 s)
+        const brP = io3(lin(t, 19.62, 20.02));
+        const br = $('s4-bridge');
+        if (brP > 0.001) {
+          br.style.opacity = clamp(lin(t, 19.62, 19.74), 0, 1).toFixed(3);
+          const sScale = lerp(0.18, 1.0, brP);
+          const rad = lerp(120, 26, brP);
+          br.style.borderRadius = rad.toFixed(1) + 'px';
+          br.style.transform = `scale(${sScale.toFixed(4)})`;
+          // Fade dark content neatly behind expanding card
+          $('s4-wrap').style.opacity = (1 - brP * 0.9).toFixed(3);
+        } else {
+          br.style.opacity = '0';
+          $('s4-wrap').style.opacity = '1';
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 5 · 20.00 – 28.05 s · THE METER (LIVE INTERACTIVE UI)
+    // -----------------------------------------------------------------------
+    {
+      const enterP = out3(lin(t, 19.98, 20.22));
+      const exitP = io3(lin(t, 27.58, 28.02));
+      const on = setScene('s5', t >= 19.98 && t <= 28.05, enterP * (1 - exitP), 0, 0, 1);
+      if (on) {
+        // Card morph-collapse into the horizon hill at end of Act 5
+        const collapseScaleX = lerp(1, 0.24, exitP);
+        const collapseScaleY = lerp(1, 0.06, exitP);
+        const collapseY = lerp(0, 72, exitP);
+        $('meter').style.transform = `translate3d(0, ${collapseY.toFixed(2)}px, 0) scale(${collapseScaleX.toFixed(4)}, ${collapseScaleY.toFixed(4)})`;
+
+        // Update 4 sliders sequentially with real macOS cursor dragging each one
+        const liveVals = [0, 0, 0, 0];
+        let activeSlider = -1;
+        let thumbXPos = 240, thumbYPos = 329;
+
+        METER_SPEC.forEach((f, i) => {
+          const sp = io3(lin(t, f.t0, f.t0 + f.dur));
+          const curVal = f.val * sp;
+          liveVals[i] = curVal;
+          const pct = clamp((curVal - f.min) / (f.max - f.min), 0, 1) * 100;
+          const targetPct = ((f.val - f.min) / (f.max - f.min)) * 100;
+          // Display crisp stepped integer while dragging
+          const disp = sp > 0.01 ? Math.max(i === 0 ? 1 : 0, Math.round(curVal)) : 0;
+          $('mv' + i).textContent = String(disp);
+          $('mf' + i).style.width = (sp > 0 ? pct : 0).toFixed(2) + '%';
+          $('mt' + i).style.left = (sp > 0 ? pct : 0).toFixed(2) + '%';
+
+          const isOn = t >= f.t0 - 0.08 && t <= f.t0 + f.dur + 0.10;
+          $('mi' + i).classList.toggle('on', isOn);
+          $('mt' + i).classList.toggle('on', isOn);
+          if (isOn) activeSlider = i;
+
+          // Compute exact viewport x of this thumb (left edge of track = 170 + 64 = 234, track width ~390)
+          const tx = 236 + (sp > 0 ? pct : 0) * 3.92;
+          if (i === activeSlider) { thumbXPos = tx; thumbYPos = f.thumbY; }
+        });
+
+        // Cursor smoothly moves from slider 0 -> 1 -> 2 -> 3 using calibrated DOM thumb centers!
+        if (t >= 20.15 && t <= 23.75) {
+          curOn = true;
+          curOp = clamp(lin(t, 20.15, 20.38), 0, 1) * (1 - lin(t, 23.42, 23.72));
+          const [s0, s1, s2, s3] = METER_SPEC;
+          const segs = [
+            { t0: 20.15, t1: s0.t0, x0: s0.x0 + 280, y0: s0.y - 60, x1: s0.x0, y1: s0.y },
+            { t0: s0.t0, t1: s0.t0 + s0.dur, x0: s0.x0, y0: s0.y, x1: s0.x1, y1: s0.y, drag: true },
+            { t0: s0.t0 + s0.dur, t1: s1.t0, x0: s0.x1, y0: s0.y, x1: s1.x0, y1: s1.y },
+            { t0: s1.t0, t1: s1.t0 + s1.dur, x0: s1.x0, y0: s1.y, x1: s1.x1, y1: s1.y, drag: true },
+            { t0: s1.t0 + s1.dur, t1: s2.t0, x0: s1.x1, y0: s1.y, x1: s2.x0, y1: s2.y },
+            { t0: s2.t0, t1: s2.t0 + s2.dur, x0: s2.x0, y0: s2.y, x1: s2.x1, y1: s2.y, drag: true },
+            { t0: s2.t0 + s2.dur, t1: s3.t0, x0: s2.x1, y0: s2.y, x1: s3.x0, y1: s3.y },
+            { t0: s3.t0, t1: s3.t0 + s3.dur, x0: s3.x0, y0: s3.y, x1: s3.x1, y1: s3.y, drag: true },
+            { t0: s3.t0 + s3.dur, t1: 23.75, x0: s3.x1, y0: s3.y, x1: s3.x1 + 140, y1: s3.y + 50 },
+          ];
+          for (const sg of segs) {
+            if (t >= sg.t0 && t <= sg.t1) {
+              const p = io3(lin(t, sg.t0, sg.t1));
+              curX = lerp(sg.x0, sg.x1, p) - 4;
+              curY = lerp(sg.y0, sg.y1, p) - 3;
+              curScale = sg.drag ? 0.88 : 1.0;
+              break;
+            }
+          }
+        }
+
+        // Compute annual cost rollout (live buildup + decisive lock to €19,800 on Beat 50 = 25.0s)
+        const countP = out5(lin(t, 23.25, 24.95));
+        const targetHours = 5 * 8 * 0.50 * 45; // 900 h
+        const targetYear = targetHours * 22;   // €19,800
+        const shownYear = t < 23.25 ? 0 : Math.round((targetYear * countP) / 10) * 10;
+        const shownMonth = t < 23.25 ? 0 : Math.round((targetYear / 12) * countP);
+        const shownHours = t < 23.25 ? 0 : Math.round(targetHours * countP);
+        const shownFte = t < 23.25 ? 0 : 0.5 * countP;
+
+        $('m-total').textContent = '€' + fmtInt.format(shownYear);
+        $('m-pm').textContent = '€' + fmtInt.format(shownMonth);
+        $('m-hy').textContent = fmtInt.format(shownHours) + ' h';
+        $('m-fte').textContent = (shownFte < 0.05 ? '0' : fmtDec.format(shownFte)) + ' FTE';
+
+        // Subtle highlight pop when €19,800 locks at 24.95s
+        const lockPop = t >= 24.92 ? 1 + 0.026 * Math.exp(-12 * (t - 24.92)) : 1;
+        $('m-total').style.transform = `scale(${lockPop.toFixed(4)})`;
+        $('m-total').style.transformOrigin = 'left center';
+
+        // Real ASCII Cost-of-Waiting bars (src/calc.js exact numbers!) wiping in on Beats 50..53
+        const barBoxOp = clamp(lin(t, 24.95, 25.30), 0, 1);
+        $('m-bars-box').style.opacity = barBoxOp.toFixed(3);
+        const waits = [
+          { m: ' 3 months', v: 4950,  fill: 4,  at: 25.08 },
+          { m: ' 6 months', v: 9900,  fill: 8,  at: 25.42 },
+          { m: '12 months', v: 19800, fill: 16, at: 25.76 },
+          { m: '24 months', v: 39600, fill: 32, at: 26.10 },
+        ];
+        const barW = 32;
+        waits.forEach((wItem, idx) => {
+          const bp = out3(lin(t, wItem.at, wItem.at + 0.55));
+          const curFill = Math.round(wItem.fill * bp);
+          const curVal = Math.round(wItem.v * bp / 50) * 50;
+          const el = $('br' + idx);
+          el.style.opacity = clamp(lin(t, wItem.at, wItem.at + 0.18), 0, 1).toFixed(3);
+          el.innerHTML =
+            `<span>${wItem.m}  <span class="b-fill">${'█'.repeat(curFill)}</span><span class="b-rest">${'·'.repeat(barW - curFill)}</span></span>` +
+            `<span>€${fmtInt.format(curVal)}</span>`;
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 6 · 27.95 – 32.00 s · END CARD · TWIN BELL TOWERS RISE
+    // -----------------------------------------------------------------------
+    {
+      const on = setScene('s6', t >= 27.92, 1, 0, 0, 1);
+      if (on) {
+        // Hill arrives cleanly from The Meter collapse
+        const hillP = spring(t - 27.96, 15, 0.85);
+        $('s6-hill').style.opacity = clamp(lin(t, 27.95, 28.20), 0, 1).toFixed(3);
+        $('s6-logo').style.transform = `translate3d(0, ${((1 - hillP) * 18).toFixed(2)}px, 0)`;
+
+        // Twin bell towers rise from behind the angled hill
+        const riseP = spring(t - 28.12, 11.2, 0.84);
+        const clipY = 928 - clamp(riseP, 0, 1.04) * 784;
+        $('s6-clip-r').setAttribute('y', clipY.toFixed(1));
+
+        // Subtle azul flash on towers as they crest, settling to deep ink #17140f
+        const flashP = Math.exp(-6.5 * Math.max(0, t - 28.15)) * (t >= 28.15 ? 1 : 0);
+        $('s6-towers').style.fill = flashP > 0.08 ? `rgb(${Math.round(lerp(23, 44, flashP))}, ${Math.round(lerp(20, 79, flashP))}, ${Math.round(lerp(15, 158, flashP))})` : '#17140f';
+
+        // Wordmark & closing statement
+        maskRise($('s6-word-in'), t, 28.68, 12.5, 0.84, 1.8);
+        maskRise($('s6-tag-in'), t, 29.28, 12.5, 0.86, 1.2);
+
+        // Divider rule & Lisbon mono coordinates
+        const rP = spring(t - 29.55, 13, 0.86);
+        $('s6-rule').style.width = (rP * 480).toFixed(1) + 'px';
+        $('s6-foot').style.opacity = clamp(lin(t, 29.65, 30.10), 0, 1).toFixed(3);
+        $('s6-foot').style.transform = `translate3d(0, ${((1 - spring(t - 29.65, 12, 0.88)) * 14).toFixed(2)}px, 0)`;
+
+        // Single dignified azulejo bell-ring pulse radiating cleanly around the towers on Beat 60 (30.00 s)
+        if (t >= 30.00 && t <= 31.65) {
+          const rp = out3(lin(t, 30.00, 31.60));
+          $('s6-ring').style.opacity = ((1 - rp) * 0.38).toFixed(3);
+          $('s6-ring').style.transform = `scale(${(0.55 + rp * 0.92).toFixed(4)})`;
+        } else {
+          $('s6-ring').style.opacity = '0';
+        }
+      }
+    }
+
+    // Apply shared macOS cursor
+    const cur = $('cursor');
+    if (curOn && curOp > 0.002) {
+      cur.style.opacity = curOp.toFixed(3);
+      cur.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
+    } else {
+      cur.style.opacity = '0';
     }
   };
 
-  const ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
-  window.__ready = ready;
+  // =========================================================================
+  // 7. BOOTSTRAP ASSETS & INTERACTIVE PREVIEW HUD
+  // =========================================================================
+  const loadImage = src => new Promise((ok, no) => {
+    const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = src;
+  });
+
+  window.__ready = (async () => {
+    await document.fonts.ready;
+    measureCell();
+    const [img, land, streets] = await Promise.all([
+      loadImage('../assets/gravura-graca.webp'),
+      fetch('../assets/mapa-lisboa.json').then(r => r.json()),
+      fetch('../assets/ruas-graca.json').then(r => r.json()),
+    ]);
+    initEngraving(img);
+    initMap(land, streets);
+    calibrateSliderCoords();
+    window.ready = true;
+    const initT = parseFloat(new URLSearchParams(location.search).get('t') || '0') || 0;
+    window.seek(initT);
+  })();
+
+  // Interactive browser preview HUD (never runs during ?render)
   if (!location.search.includes('render')) {
-    ready.then(() => { const t0 = performance.now(); const f = n => { seek((n - t0) / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); });
-  } else ready.then(() => seek(0));
+    const hud = $('hud'), playBtn = $('hud-play'), replayBtn = $('hud-replay');
+    const scrub = $('hud-scrub'), readout = $('hud-readout');
+    hud.classList.remove('hidden');
+
+    let playing = true, curT = parseFloat(new URLSearchParams(location.search).get('t') || '0') || 0;
+    let lastNow = performance.now();
+
+    function updateHUD(t) {
+      scrub.value = t.toFixed(3);
+      const beat = Math.floor(t / BEAT) + 1;
+      const bar = Math.floor(t / (BEAT * 4)) + 1;
+      readout.textContent = `${t.toFixed(2).padStart(5, '0')}s · Bar ${String(bar).padStart(2, '0')} · Beat ${String(beat).padStart(2, '0')}`;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+    }
+
+    playBtn.addEventListener('click', () => { playing = !playing; lastNow = performance.now(); updateHUD(curT); });
+    replayBtn.addEventListener('click', () => { curT = 0; playing = true; lastNow = performance.now(); window.seek(0); updateHUD(0); });
+    scrub.addEventListener('input', () => { playing = false; curT = parseFloat(scrub.value); window.seek(curT); updateHUD(curT); });
+
+    addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; lastNow = performance.now(); updateHUD(curT); }
+      else if (e.code === 'KeyR') { curT = 0; playing = true; lastNow = performance.now(); window.seek(0); updateHUD(0); }
+      else if (e.code === 'ArrowRight') { playing = false; curT = clamp(curT + (e.shiftKey ? 1 / 60 : 0.5), 0, DUR); window.seek(curT); updateHUD(curT); }
+      else if (e.code === 'ArrowLeft') { playing = false; curT = clamp(curT - (e.shiftKey ? 1 / 60 : 0.5), 0, DUR); window.seek(curT); updateHUD(curT); }
+    });
+
+    window.__ready.then(() => {
+      lastNow = performance.now();
+      (function loop(now) {
+        if (playing) {
+          curT = (curT + (now - lastNow) / 1000) % DUR;
+          window.seek(curT);
+        }
+        lastNow = now;
+        updateHUD(curT);
+        requestAnimationFrame(loop);
+      })(lastNow);
+    });
+  }
 })();
 </script>
 </body>

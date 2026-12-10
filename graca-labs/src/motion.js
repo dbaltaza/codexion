@@ -43,6 +43,13 @@
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -12% 0px' });
     reveal.forEach(el => io.observe(el));
+
+    const calcada = document.querySelector('.calcada');
+    if (calcada && !calm) {
+      new IntersectionObserver(([entry]) => {
+        calcada.classList.toggle('is-visible', entry.isIntersecting);
+      }).observe(calcada);
+    }
   } else reveal.forEach(el => el.classList.add('is-in'));
 
   // a largura de um carácter só se mede com a IBM Plex Mono já carregada
@@ -154,15 +161,21 @@
       const [cx, cy, cw, ch] = this.crop;
       const iw = this.img.naturalWidth, ih = this.img.naturalHeight;
       const sw = iw * cw, sh = ih * ch;
-      const cols = this.hero ? (innerWidth < 640 ? 130 : 210) : 72;
-      const rows = Math.round(cols * (sh / sw) * CELL);
+      const cols = this.hero ? Math.max(100, Math.min(210, Math.round(box.width / 2.8))) : 72;
+      const font = (this.hero ? box.width : box.width * 1.1) / (cols * CELL);
+      const naturalRows = Math.round(cols * (sh / sw) * CELL);
+      const skyRatio = .04;
+      const rows = this.hero
+        ? Math.max(1, Math.min(naturalRows, Math.floor(box.height / font / (1 + skyRatio))))
+        : naturalRows;
       this.sample(cols, rows, (g, w, h) => g.drawImage(this.img, iw * cx, ih * cy, sw, sh, 0, 0, w, h));
       // o preto do papel fica vazio; meios-tons sobem
+      const cutoff = this.hero ? .045 : .06;
+      const gamma = this.hero ? .46 : .62;
       for (let i = 0; i < this.lum.length; i++)
-        this.lum[i] = Math.min(1, Math.max(0, (this.lum[i] - .06) / .94) ** 0.62 * 1.1);
-      const font = (this.hero ? box.width : box.width * 1.1) / (cols * CELL);
+        this.lum[i] = Math.min(1, Math.max(0, (this.lum[i] - cutoff) / (1 - cutoff)) ** gamma * 1.1);
       this.out.style.fontSize = font.toFixed(2) + 'px';
-      if (this.hero) { this.addSky(Math.round(rows * .16)); this.findTowers(); }
+      if (this.hero) { this.addSky(Math.floor(rows * skyRatio)); this.findTowers(); }
       this.draw(calm || !this.hero ? 0 : -1);
     }
 

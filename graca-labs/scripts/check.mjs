@@ -71,7 +71,7 @@ if (tabbed.size < linkCount) problems.push(`teclado alcança ${tabbed.size} de $
 await page.goto(url + 'contacto.html');
 meta.pending = await page.evaluate(() => !!document.querySelector('.contact-pending'));
 if (meta.pending) {
-  const msg = 'falta o email de contacto em site.config.json';
+  const msg = 'falta o endpoint Formspree em site.config.json ou GRACA_FORMSPREE_ENDPOINT';
   release ? problems.push(msg) : console.warn('⚠ ' + msg);
 }
 await browser.close();

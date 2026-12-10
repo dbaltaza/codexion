@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Graça Labs — Conceito D: Azulejo Modular / Monograma GL -->
+  <!-- Quadrante superior esquerdo (arco de azulejo formando topo do G) -->
+  <path fill="#f5f5f4" d="M8 30C8 17.8497 17.8497 8 30 8V30H8Z"/>
+  <!-- Quadrante superior direito (torre / barra) -->
+  <path fill="#f5f5f4" d="M34 8H56V20H34V8Z"/>
+  <!-- Quadrante inferior esquerdo (base do G) -->
+  <path fill="#f5f5f4" d="M8 34H30V56C17.8497 56 8 46.1503 8 34Z"/>
+  <!-- Quadrante inferior direito (L + travessão do G) -->
+  <path fill="#f5f5f4" d="M34 34H44V46H56V56H34V34Z"/>
+  <!-- Ponto de precisão (Labs) -->
+  <rect x="46" y="24" width="10" height="10" fill="#f5f5f4"/>
+</svg>
