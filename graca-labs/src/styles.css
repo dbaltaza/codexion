@@ -132,7 +132,7 @@ button.button { font: inherit; border: 0; cursor: pointer; }
 }
 /* a linha do topo vai de ponta a ponta do ecrã */
 .site-header { border-bottom: 1px solid rgba(23, 20, 15, .14); }
-.brand__mark { width: 1.35em; height: 1.35em; flex: none; margin-top: -.12em; }
+.brand__mark { width: 1.55em; height: 1.55em; flex: none; margin-top: -.15em; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding-block: .6rem; margin-block: -.6rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
 .site-header__nav { justify-self: center; }
 .site-header__side { justify-self: end; display: flex; align-items: center; gap: clamp(1rem, 2vw, 1.5rem); }
