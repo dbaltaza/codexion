@@ -771,3 +771,8 @@ p.statement__rest {
 .calc__example[hidden] { display: none; }
 /* contacto: a nota do email depois da lista, mais pequena */
 .cform__note { margin-top: 1.5rem; max-width: 46ch; font-size: .875rem; color: var(--dim); }
+
+/* ao abrir, só o hero se vê: ocupa o ecrã inteiro abaixo da barra; o texto do Estúdio fica para o scroll */
+.hero { min-height: calc(100svh - 4.25rem); align-content: center; }
+@media (max-width: 59.99em) { .hero { min-height: calc(100svh - 3.75rem); } }
+@media (max-width: 37.49em) { .hero { min-height: calc(100svh - 6.25rem); } }
