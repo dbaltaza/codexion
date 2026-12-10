@@ -137,6 +137,7 @@
         s += '\n';
       }
       this.out.textContent = s;
+      if (!this.drawn && s.trim()) { this.drawn = true; this.out.classList.add('is-drawn'); }
     }
 
     tick(t) { this.mouse.k += (this.mouse.target - this.mouse.k) * .15; this.draw(t); }
@@ -262,6 +263,7 @@
         s += '\n';
       }
       this.out.textContent = s;
+      if (!this.drawn && s.trim()) { this.drawn = true; this.out.classList.add('is-drawn'); }
     }
 
     draw(t) {

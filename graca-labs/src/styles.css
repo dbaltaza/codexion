@@ -633,6 +633,22 @@ p.statement__rest {
 .is-loading .hero__text > *, .is-loading .hero h1 span, .is-loading .hero__art { animation-play-state: paused; }
 .is-loading body { overflow: hidden; }
 
+/* ---------- Carregamento suave entre páginas e nos desenhos -------------- */
+/* entre páginas do site, a nova entra a esbater em vez de aparecer de repente (Chrome, Edge, Safari) */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: page-out .2s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .45s var(--ease-out) both; }
+  /* os desenhos em ASCII aparecem a esbater no primeiro desenho, em vez de surgirem de uma vez */
+  .js .ascii__out { opacity: 0; transition: opacity .7s var(--ease-out); }
+  .js .ascii__out.is-drawn { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 .35rem; } }
+
 @keyframes focus-in { to { opacity: 1; filter: none; translate: none; } }
 @keyframes fade { to { opacity: 1; } }
 
