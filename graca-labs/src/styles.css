@@ -312,42 +312,40 @@ p.statement { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) { .js .zoom__steps li { transition: none; } }
 
-/* ---------- O que fica feito: título, uma faixa de calçada, dois azulejos ---- */
+/* ---------- O que fica feito: título, uma faixa de calçada, duas listas ------ */
 .build { padding-block: clamp(4rem, 9vw, 7rem); }
-.build__head { display: grid; gap: 1.25rem; max-width: 46rem; }
-.build h2 { font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
-.build__sub { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, .95rem + .25vw, 1.2rem); }
-/* calçada portuguesa: pedras irregulares em CSS, a subir a colina */
-.calcada {
-  height: clamp(3.5rem, 7vw, 5.5rem); margin-block: clamp(2.5rem, 5vw, 4rem);
-  background:
-    radial-gradient(circle at 30% 40%, rgba(214, 211, 204, .16) 0 2.6px, transparent 3.2px) 0 0 / 15px 13px,
-    radial-gradient(circle at 60% 55%, rgba(214, 211, 204, .12) 0 2.2px, transparent 2.8px) 7px 6px / 17px 14px,
-    radial-gradient(circle at 50% 50%, rgba(125, 155, 224, .22) 0 2.4px, transparent 3px) 3px 9px / 61px 29px;
-  transform: skewY(-1.5deg);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+.build__head {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 1.25rem clamp(2rem, 5vw, 5rem);
 }
-/* azulejos: moldura dupla e uma estrela de quatro pontas nos cantos */
+.build__head .label { grid-column: 1 / -1; }
+.build h2 { font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
+.build__sub { max-width: 40ch; color: var(--muted); font-size: clamp(1rem, .95rem + .25vw, 1.2rem); }
+/* calçada portuguesa em "mar largo": pedras miúdas e uma onda clara que atravessa a página */
+.calcada {
+  height: 72px; margin-block: clamp(2.5rem, 5vw, 4rem);
+  margin-inline: calc(var(--pad) * -1);
+  background: url("assets/calcada.svg") 0 0 / 192px 72px repeat-x;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
 .build__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2vw, 1.5rem); }
 .tile {
-  position: relative; padding: clamp(2rem, 4vw, 3.25rem);
-  background: var(--surface);
-  outline: 1px solid rgba(125, 155, 224, .28); outline-offset: -.6rem;
-  box-shadow: inset 0 0 0 1px var(--line);
+  position: relative; padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
 }
-.tile::before, .tile::after {
-  content: "✦"; position: absolute; font-size: .75rem; line-height: 1; color: var(--azul); opacity: .7;
+.tile__k {
+  display: flex; align-items: center; gap: .75rem;
+  font-size: clamp(1.25rem, 1rem + .6vw, 1.5rem); font-weight: 500; letter-spacing: -0.02em; color: var(--ink);
 }
-.tile::before { top: .25rem; left: .3rem; }
-.tile::after { bottom: .25rem; right: .3rem; }
-.tile__k { font-size: .9375rem; font-weight: 400; color: var(--muted); }
-.build__list { margin: 1.25rem 0 0; }
-.build__list div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
-.build__list div:first-child { border-top: 0; }
+.tile__k::before { content: ""; width: .55rem; height: .55rem; border-radius: 2px; background: var(--azul); rotate: 45deg; }
+.build__list { margin: 1.5rem 0 0; }
+.build__list div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
 .build__list dt { font-weight: 500; }
 .build__list dd { margin: 0; color: var(--muted); }
-@media (max-width: 59.99em) { .build__tiles { grid-template-columns: 1fr; } }
+@media (max-width: 59.99em) {
+  .build__head { grid-template-columns: minmax(0, 1fr); }
+  .build__tiles { grid-template-columns: 1fr; }
+}
 @media (max-width: 37.49em) { .build__list div { grid-template-columns: 1fr; gap: .25rem; } }
 
 /* ---------- Faixa da calculadora ---------------------------------------- */
