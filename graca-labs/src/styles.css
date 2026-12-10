@@ -121,7 +121,8 @@ button.button { font: inherit; border: 0; cursor: pointer; }
 }
 /* a linha do topo vai de ponta a ponta do ecrã */
 .site-header { border-bottom: 1px solid rgba(23, 20, 15, .14); }
-.brand { justify-self: start; padding-block: .6rem; margin-block: -.6rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+.brand__mark { width: 1.35em; height: 1.35em; flex: none; margin-top: -.12em; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding-block: .6rem; margin-block: -.6rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
 .site-header__nav { justify-self: center; }
 .site-header__side { justify-self: end; display: flex; align-items: center; gap: clamp(1rem, 2vw, 1.5rem); }
 .lang { font-family: var(--mono); font-size: .8125rem; color: var(--muted); padding: .75rem .25rem; margin-block: -.75rem; }
@@ -528,7 +529,9 @@ p.statement { text-wrap: pretty; }
   background: var(--bg);
 }
 .loader__in { display: grid; justify-items: center; gap: 1rem; }
+.loader__logo { width: 1.4em; height: 1.4em; margin-top: -.1em; }
 .loader__mark {
+  display: flex; align-items: center; gap: .6rem;
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.035em;
   opacity: 0; filter: blur(6px); animation: focus-in .9s var(--ease-out) .1s forwards;
 }
