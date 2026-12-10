@@ -82,6 +82,13 @@ Abrir `dist/index.html` diretamente com duplo clique mostra a gravura normal em 
 O JS lê o `lang` da página para os textos e os números (`pt-PT` ou `en-GB`). O botão PT/EN no cabeçalho
 liga cada página à sua tradução. Quem mudar texto numa língua deve mudar também na outra.
 
+## Filme de lançamento
+
+`film/index.html` é o filme de 45 s (inglês, 1920×1080), feito em HTML com `window.seek(segundos)`.
+Abre-se no browser para o ver em ciclo; `npm run film` exporta `film/graca-labs-launch-en-16x9.mp4`
+(precisa de `ffmpeg`). As capturas do site estão em `film/shots/`. Todos os números vêm do site:
+a escala do zoom e o exemplo do Taxímetro (5 pessoas, 8 h, 22 €/h, 50 %, 45 semanas → 19 800 €).
+
 ## Em falta antes de publicar
 
 - **Email de contacto.** Preencha `"email"` em `site.config.json`. Até lá, a página `contacto.html` mostra

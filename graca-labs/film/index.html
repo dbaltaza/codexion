@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Graça Labs · launch film (EN, 16:9)</title>
+<style>
+  /* Graça Labs launch film. One HTML file, 1920 × 1080, 45 s.
+     Every frame is worked out from the time alone: window.seek(seconds).
+     Opened normally it loops; with ?render it waits for seek(). */
+  @font-face { font-family: "Merriweather"; font-weight: 300 900; src: url("../assets/fonts/merriweather-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Merriweather"; font-weight: 300 900; src: url("../assets/fonts/merriweather-latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  :root { --bg: #f1ece2; --surface: #f8f5ef; --ink: #17140f; --muted: #57503f; --dim: #6c6454; --line: rgba(23,20,15,.12); --azul: #2c4f9e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Merriweather", Georgia, serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .abs { position: absolute; will-change: opacity, transform, filter; }
+  .center { display: grid; place-items: center; text-align: center; }
+
+  /* 1 · the sentence */
+  .h-xl { font-size: 128px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.06; }
+  .h-l  { font-size: 92px;  font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; }
+  .h-m  { font-size: 64px;  font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; }
+  .sub  { font-size: 34px; color: var(--muted); line-height: 1.45; }
+  .tag  { display: inline-flex; align-items: center; gap: 14px; font-size: 26px; color: var(--azul); }
+  .tag::before { content: ""; width: 12px; height: 12px; background: var(--azul); border-radius: 2px; transform: rotate(45deg); }
+
+  /* 2 · engraving */
+  #eng { left: 50%; top: 70px; width: 1240px; margin-left: -620px; }
+  #eng img { width: 100%; display: block; }
+
+  /* 3 · zoom */
+  #mapbox { right: 150px; top: 130px; width: 760px; height: 784px; overflow: hidden; border-radius: 22px; background: var(--bg);
+            box-shadow: 0 1px 0 rgba(23,20,15,.06), 0 30px 80px -30px rgba(23,20,15,.25); }
+  #mapbox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #scale { left: 150px; top: 640px; font-size: 150px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+  #where { left: 156px; top: 830px; font-size: 30px; color: var(--muted); }
+  #rail { left: 156px; top: 900px; width: 680px; height: 2px; background: var(--line); }
+  #knob { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--azul); }
+  .step { left: 150px; top: 190px; width: 720px; }
+  .step .when { font-size: 26px; color: var(--azul); }
+  .step h3 { margin-top: 18px; font-size: 104px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.02; }
+  .step p { margin-top: 22px; font-size: 30px; line-height: 1.5; color: var(--muted); max-width: 640px; }
+
+  /* 4 · black box + calçada */
+  #calcada { left: -40px; right: -40px; top: 720px; height: 144px; background: url("../assets/calcada.svg") 0 0 / 384px 144px repeat-x;
+             -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+
+  /* 5 · Taxímetro (rebuilt with the site's values) */
+  #meter { left: 50%; top: 140px; width: 1540px; height: 800px; margin-left: -770px; display: grid; grid-template-columns: 1fr 1fr;
+           background: var(--surface); border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
+           box-shadow: 0 40px 100px -40px rgba(23,20,15,.3); }
+  #meter .l { padding: 64px 70px; display: grid; gap: 34px; align-content: start; background: var(--bg); }
+  #meter .name { font-size: 22px; color: var(--azul); display: inline-flex; gap: 12px; align-items: center; padding: 8px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(44,79,158,.4); justify-self: start; }
+  #meter .name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--azul); }
+  .field label { display: block; font-size: 24px; margin-bottom: 12px; }
+  .field .row { display: flex; align-items: center; gap: 24px; }
+  .track { flex: 1; height: 3px; background: #b9ae98; position: relative; }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+  .track b { position: absolute; top: -10px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--ink); }
+  .input { width: 230px; height: 66px; border: 1px solid rgba(23,20,15,.22); border-radius: 4px; background: var(--surface);
+           display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px; font-size: 28px; }
+  .input.on { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(44,79,158,.18); }
+  .input u { text-decoration: none; color: var(--dim); font-size: 20px; min-width: 70px; text-align: left; }
+  .caret { display: inline-block; width: 2px; height: 30px; background: var(--azul); margin-left: 2px; }
+  #meter .r { padding: 64px 70px; display: grid; align-content: start; }
+  .example { font-size: 22px; color: var(--azul); background: rgba(44,79,158,.08); padding: 12px 18px; border-radius: 10px; }
+  .r .lbl { margin-top: 40px; font-size: 26px; color: var(--muted); }
+  #total { margin-top: 10px; font-size: 150px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+  .facts { margin-top: 44px; border-top: 1px solid var(--line); }
+  .facts div { display: flex; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--line); font-size: 26px; }
+  .facts dt { color: var(--dim); }
+
+  /* 6 · how it starts */
+  .card { width: 500px; height: 380px; padding: 46px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; top: 420px;
+          box-shadow: 0 30px 70px -40px rgba(23,20,15,.3); }
+  .card .n { font-size: 26px; color: var(--azul); }
+  .card h4 { margin-top: 26px; font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+  .card p { margin-top: 20px; font-size: 26px; color: var(--muted); line-height: 1.45; }
+
+  /* 7 · end card */
+  #logo { left: 50%; top: 300px; width: 300px; margin-left: -150px; color: var(--ink); }
+  #word { left: 0; right: 0; top: 640px; text-align: center; font-size: 104px; font-weight: 700; letter-spacing: -0.01em; }
+  #made { left: 0; right: 0; top: 800px; text-align: center; font-size: 36px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · the sentence -->
+  <div class="layer center" id="s1">
+    <div>
+      <p class="abs" id="s1a" style="position:relative" ><span class="h-xl">We take repetitive work</span></p>
+      <p class="abs" id="s1b" style="position:relative; margin-top: 10px"><span class="h-xl">off your team’s hands.</span></p>
+    </div>
+  </div>
+
+  <!-- 2 · the engraving -->
+  <div class="layer" id="s2">
+    <div class="abs" id="eng"><img src="shots/engraving.png" alt=""></div>
+    <p class="abs tag" id="s2t" style="left: 0; right: 0; justify-content: center; top: 930px;">AI automation in Lisbon, since 2026</p>
+  </div>
+
+  <!-- 3 · from the whole process to one task -->
+  <div class="layer" id="s3">
+    <div class="abs step" id="st0"><p class="when">Before the pilot · the whole process</p><h3>Identify</h3><p>We map the team’s processes and find where hours go into repetitive work.</p></div>
+    <div class="abs step" id="st1"><p class="when">2 to 4 weeks · one workflow</p><h3>Test</h3><p>A pilot on a single workflow, with real data, to see whether it holds.</p></div>
+    <div class="abs step" id="st2"><p class="when">Then, ongoing · the task</p><h3>Go live</h3><p>Connected to the systems you already use, monitored, and maintained.</p></div>
+    <p class="abs" id="scale">×1</p>
+    <p class="abs" id="where">Portugal, the whole process</p>
+    <div class="abs" id="rail"><span id="knob"></span></div>
+    <div class="abs" id="mapbox">
+      <img id="m0" src="shots/map0.png" alt=""><img id="m1" src="shots/map1.png" alt=""><img id="m2" src="shots/map2.png" alt="">
+    </div>
+  </div>
+
+  <!-- 4 · nothing in a black box -->
+  <div class="layer center" id="s4">
+    <div style="margin-top: -260px">
+      <p class="abs h-l" id="s4a" style="position:relative">Nothing sits in a black box.</p>
+      <p class="abs sub" id="s4b" style="position:relative; margin-top: 34px">Every step of the workflow has an owner, a log and a way to switch it off.</p>
+    </div>
+    <div class="abs" id="calcada"></div>
+  </div>
+
+  <!-- 5 · The Meter -->
+  <div class="layer" id="s5">
+    <div class="abs" id="meter">
+      <div class="l">
+        <span class="name">The Meter</span>
+        <div class="field"><label>People doing this work</label><div class="row"><span class="track"><i id="t0i"></i><b id="t0b"></b></span><span class="input" id="f0"><span id="v0"></span><u>people</u></span></div></div>
+        <div class="field"><label>Hours per person per week on repetitive tasks</label><div class="row"><span class="track"><i id="t1i"></i><b id="t1b"></b></span><span class="input" id="f1"><span id="v1"></span><u>h</u></span></div></div>
+        <div class="field"><label>Hourly cost per person (€)</label><div class="row"><span class="track"><i id="t2i"></i><b id="t2b"></b></span><span class="input" id="f2"><span id="v2"></span><u>€/h</u></span></div></div>
+        <div class="field"><label>Share that could be automated (%)</label><div class="row"><span class="track"><i id="t3i"></i><b id="t3b"></b></span><span class="input" id="f3"><span id="v3"></span><u>%</u></span></div></div>
+      </div>
+      <div class="r">
+        <p class="example">An example with typical values.</p>
+        <p class="lbl">Cost per year</p>
+        <p id="total">€0</p>
+        <dl class="facts">
+          <div><dt>Per month</dt><dd id="pm">€0</dd></div>
+          <div><dt>Hours per year</dt><dd id="hy">0 h</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 · how it starts -->
+  <div class="layer" id="s6">
+    <p class="abs h-m" id="s6h" style="left: 150px; top: 200px;">How it starts</p>
+    <div class="abs card" id="c0" style="left: 150px"><p class="n">1</p><h4>A conversation</h4><p>About the process and where the hours go.</p></div>
+    <div class="abs card" id="c1" style="left: 710px"><p class="n">2</p><h4>A pilot proposal</h4><p>For a single workflow, with what gets done and when.</p></div>
+    <div class="abs card" id="c2" style="left: 1270px"><p class="n">3</p><h4>The pilot</h4><p>2 to 4 weeks, with real data.</p></div>
+  </div>
+
+  <!-- 7 · end card -->
+  <div class="layer" id="s7">
+    <svg class="abs" id="logo" viewBox="128 144 768 784" aria-hidden="true"><defs><clipPath id="rise"><rect id="riseR" x="128" y="928" width="768" height="784"/></clipPath></defs>
+      <g clip-path="url(#rise)"><path fill="currentColor" fill-rule="evenodd" d="M208 288L288 144L368 288H432V336H400V704L176 784V336H144V288ZM256 528V400Q256 352 288 352Q320 352 320 400V528ZM656 288L736 144L816 288H880V336H848V576L624 640V336H592V288ZM704 528V400Q704 352 736 352Q768 352 768 400V528ZM432 512Q512 448 592 512V648L432 688Z"/></g>
+      <path id="hill" fill="currentColor" d="M128 848L896 624V736L128 928Z"/>
+    </svg>
+    <p class="abs" id="word">Graça Labs</p>
+    <p class="abs" id="made">Made in Graça, Lisbon. Founded in 2026.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DUR = 45;
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lin = (t, a, b) => clamp((t - a) / (b - a));
+  const out = p => 1 - Math.pow(1 - p, 3);           // ease-out
+  const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const fmt = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+
+  // enter: opacity, 4px blur and 14px rise over 0.7 s; exit shorter and smaller
+  function show(el, t, start, end, { dy = 14, dur = .7, exit = .35, scale = 0 } = {}) {
+    const a = out(lin(t, start, start + dur)), z = out(lin(t, end - exit, end));
+    const o = a * (1 - z);
+    el.style.opacity = o.toFixed(3);
+    const y = (1 - a) * dy - z * 10;
+    const s = scale ? 1 + (1 - a) * scale : 1;
+    el.style.transform = `translateY(${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    el.style.filter = o < .999 ? `blur(${((1 - a) * 4 + z * 3).toFixed(2)}px)` : 'none';
+  }
+  function layer(id, t, a, b) { const on = t >= a - .01 && t < b + .01; $(id).style.opacity = on ? 1 : 0; return on; }
+
+  // Taxímetro values (the site's defaults)
+  const V = [ { v: 5, txt: '5', min: 1, max: 100 }, { v: 8, txt: '8', min: 0, max: 60 }, { v: 22, txt: '22', min: 0, max: 120 }, { v: 50, txt: '50', min: 0, max: 100 } ];
+
+  window.seek = function (t) {
+    t = ((t % DUR) + DUR) % DUR;
+
+    // 1 · 0–4.6 s
+    if (layer('s1', t, 0, 4.6)) { show($('s1a'), t, .25, 4.6); show($('s1b'), t, 1.35, 4.6); }
+
+    // 2 · 4.6–10 s: the engraving rises, slow push-in
+    if (layer('s2', t, 4.6, 10)) {
+      const p = lin(t, 4.6, 10), rev = io(lin(t, 4.6, 6.6));
+      const e = $('eng');
+      e.style.opacity = (out(lin(t, 4.6, 5.4)) * (1 - out(lin(t, 9.6, 10)))).toFixed(3);
+      e.style.clipPath = `inset(${((1 - rev) * 100).toFixed(2)}% 0 0 0)`;
+      e.style.transform = `scale(${(1.06 - .06 * out(p)).toFixed(4)})`;
+      show($('s2t'), t, 6.4, 10);
+    }
+
+    // 3 · 10–21 s: Portugal ×1 → Lisboa ×26 → Graça ×2,500
+    if (layer('s3', t, 10, 21)) {
+      const p = lin(t, 10.4, 20.2);
+      const z = Math.exp(Math.log(1) + (Math.log(2500)) * io(p));     // ×1 → ×2,500, smooth in log
+      $('scale').textContent = '×' + fmt.format(z < 10 ? Math.round(z) : z < 100 ? Math.round(z) : Math.round(z / 50) * 50);
+      $('where').textContent = z < 8 ? 'Portugal, the whole process' : z < 400 ? 'Lisbon, one workflow' : 'Largo da Graça, the task';
+      $('knob').style.left = (p * 100).toFixed(2) + '%';
+      ['scale', 'where', 'rail', 'mapbox'].forEach(id => show($(id), t, 10, 21, { dy: 10 }));
+      // three captures, each pushed in and cross-faded into the next
+      const seg = [[10, 13.9], [13.4, 17.4], [16.9, 21]];
+      seg.forEach(([a, b], i) => {
+        const im = $('m' + i);
+        const fin = i === 0 ? 1 : out(lin(t, a, a + .6)), fout = i === 2 ? 1 : 1 - lin(t, b - .5, b);
+        im.style.opacity = (fin * fout).toFixed(3);
+        im.style.transform = `scale(${(1 + .14 * lin(t, a, b)).toFixed(4)})`;
+      });
+      show($('st0'), t, 10.2, 13.6); show($('st1'), t, 13.6, 17.1); show($('st2'), t, 17.1, 21);
+    }
+
+    // 4 · 21–26 s
+    if (layer('s4', t, 21, 26)) {
+      show($('s4a'), t, 21.2, 26); show($('s4b'), t, 22.1, 26);
+      const c = $('calcada');
+      c.style.opacity = (out(lin(t, 21.4, 22.4)) * (1 - lin(t, 25.6, 26))).toFixed(3);
+      c.style.backgroundPosition = `${(-(t - 21) * 90).toFixed(1)}px 0`;
+    }
+
+    // 5 · 26–34.5 s: The Meter, typed in, then counted up
+    if (layer('s5', t, 26, 34.5)) {
+      show($('meter'), t, 26, 34.5, { dy: 24, scale: .02 });
+      const typeAt = [26.9, 27.7, 28.5, 29.3];
+      let vals = [];
+      V.forEach((f, i) => {
+        const k = lin(t, typeAt[i], typeAt[i] + .55);
+        const chars = Math.round(k * f.txt.length);
+        const typing = t >= typeAt[i] && t < typeAt[i] + .8;
+        $('v' + i).innerHTML = f.txt.slice(0, chars) + (typing ? '<span class="caret"></span>' : '');
+        $('f' + i).classList.toggle('on', typing);
+        const slide = out(lin(t, typeAt[i] + .2, typeAt[i] + .9));
+        const pos = ((f.v - f.min) / (f.max - f.min)) * slide * 100;
+        $('t' + i + 'i').style.width = pos + '%'; $('t' + i + 'b').style.left = pos + '%';
+        vals.push(t >= typeAt[i] + .55 ? f.v : 0);
+      });
+      const ready = vals.every(Boolean);
+      const count = out(lin(t, 30.1, 32.3));
+      const hours = 5 * 8 * .5 * 45, year = hours * 22;               // 900 h, €19,800 (site defaults, 45 weeks)
+      $('total').textContent = '€' + fmt.format(ready ? Math.round(year * count / 10) * 10 : 0);
+      $('pm').textContent = '€' + fmt.format(ready ? Math.round(year / 12 * count) : 0);
+      $('hy').textContent = fmt.format(ready ? Math.round(hours * count) : 0) + ' h';
+    }
+
+    // 6 · 34.5–40 s
+    if (layer('s6', t, 34.5, 40)) {
+      show($('s6h'), t, 34.6, 40);
+      [0, 1, 2].forEach(i => show($('c' + i), t, 35.1 + i * .1 * 3.4, 40, { dy: 18 }));
+    }
+
+    // 7 · 40–45 s: the towers rise from the hill
+    if (layer('s7', t, 40, 45.01)) {
+      const h = $('hill'); h.style.opacity = out(lin(t, 40, 40.6));
+      const r = io(lin(t, 40.3, 41.6));
+      $('riseR').setAttribute('y', (928 - r * 784).toFixed(1));
+      show($('word'), t, 41.4, 46); show($('made'), t, 42.1, 46);
+    }
+  };
+
+  const ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
+  window.__ready = ready;
+  if (!location.search.includes('render')) {
+    ready.then(() => { const t0 = performance.now(); const f = n => { seek((n - t0) / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  } else ready.then(() => seek(0));
+})();
+</script>
+</body>
+</html>
