@@ -152,11 +152,11 @@ button.button { font: inherit; border: 0; cursor: pointer; }
 p.statement { text-wrap: pretty; }
 .hero { position: relative; }
 .motion-toggle {
-  position: absolute; left: max(var(--pad), env(safe-area-inset-left)); bottom: .5rem; z-index: 2;
   min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: .8125rem; color: var(--dim);
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em;
 }
+@media (hover: hover) { .motion-toggle:hover { color: var(--ink); } }
 .motion-toggle[hidden] { display: none; }
 .hero__art {
   width: min(54rem, 100%, calc((100svh - 22rem) * 1.75)); color: var(--muted);
@@ -196,7 +196,8 @@ p.statement { text-wrap: pretty; }
 
 /* ---------- Estúdio ------------------------------------------------------- */
 .studio, .examples, .cost { position: relative; }
-.studio::before, .examples::before, .cost::before, .wait::before, .method::before, .calc::before {
+/* só a calculadora e a nota do método levam linha; o resto separa-se com espaço */
+.method::before, .calc::before {
   content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: var(--line);
 }
 .studio__intro { padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 4.5rem); }
@@ -273,14 +274,12 @@ p.statement { text-wrap: pretty; }
 /* ---------- Zoom com o scroll: os passos à esquerda, o mapa preso à direita -- */
 .zoom {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem);
-  border-top: 1px solid var(--line);
 }
 .zoom__steps { grid-column: 1; grid-row: 1; list-style: none; }
 .zoom__steps li {
   min-height: 80svh; display: flex; flex-direction: column; justify-content: center;
-  padding-block: 2rem; border-bottom: 1px solid var(--line);
+  padding-block: 2rem;
 }
-.zoom__steps li:last-child { border-bottom: 0; }
 .js .zoom__steps li { opacity: .35; transition: opacity .4s var(--ease-out); }
 .js .zoom__steps li.is-active { opacity: 1; }
 .zoom__when { font-family: var(--mono); font-size: .8125rem; letter-spacing: .02em; color: var(--muted); }
@@ -407,7 +406,7 @@ p.statement { text-wrap: pretty; }
 @media (hover: hover) { .site-footer__nav a:hover { color: var(--azul); } }
 .site-footer__base {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
-  padding-block: 1.25rem 2.5rem; border-top: 1px solid var(--line);
+  padding-block: 0 2.5rem; align-items: center;
   font-size: .8125rem; color: var(--dim);
 }
 .site-footer__credit a { position: relative; text-decoration: underline; text-underline-offset: 2px; color: var(--dim); }
