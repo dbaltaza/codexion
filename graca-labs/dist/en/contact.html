@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workflow audit · Graça Labs</title>
+  <meta name="description" content="Request a free 15-minute workflow audit from Graça Labs to find the first process worth automating.">
+  <meta name="theme-color" content="#f1ece2">
+  <meta name="color-scheme" content="light">
+  <script>
+    // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
+    (d => { d.classList.add('js'); try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+  </script>
+  <link rel="preload" href="../assets/fonts/merriweather-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../motion.js" defer></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__in">
+      <p class="loader__mark"><svg class="loader__logo" viewBox="128 144 768 784" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M208 288L288 144L368 288H432V336H400V704L176 784V336H144V288ZM256 528V400Q256 352 288 352Q320 352 320 400V528ZM656 288L736 144L816 288H880V336H848V576L624 640V336H592V288ZM704 528V400Q704 352 736 352Q768 352 768 400V528ZM432 512Q512 448 592 512V648L432 688ZM128 848L896 624V736L128 928Z"/></svg>Graça Labs</p>
+      <span class="loader__line"><span class="loader__fill"></span></span>
+      <p class="loader__coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </div>
+  <a class="skip-link" href="#conteudo">Skip to content</a>
+
+  <header class="site-header">
+    <div class="frame site-header__inner">
+      <a class="brand" href="index.html"><svg class="brand__mark" viewBox="128 144 768 784" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M208 288L288 144L368 288H432V336H400V704L176 784V336H144V288ZM256 528V400Q256 352 288 352Q320 352 320 400V528ZM656 288L736 144L816 288H880V336H848V576L624 640V336H592V288ZM704 528V400Q704 352 736 352Q768 352 768 400V528ZM432 512Q512 448 592 512V648L432 688ZM128 848L896 624V736L128 928Z"/></svg>Graça Labs</a>
+      <nav class="site-header__nav" aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html#estudio">Studio</a></li>
+          <li><a href="calculator.html">The Meter</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__side">
+        <a class="lang" href="../contacto.html" lang="pt-PT" hreflang="pt-PT">PT</a>
+        <a class="nav__cta" href="contact.html" aria-current="page">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="frame cpage" aria-labelledby="contacto-title">
+      <div class="cpage__panel">
+        <div class="cpage__intro">
+          <p class="label">Contact</p>
+          <h1 id="contacto-title">Request an audit.</h1>
+          <p class="cpage__lede">Tell us what takes up the most time for your team. We’ll reply by email to arrange a free 15-minute call.</p>
+          <ol class="talk__steps">
+            <li><span class="talk__n" aria-hidden="true">1</span><span><strong>A free audit</strong> to map the bottleneck and how much time it costs.</span></li>
+            <li><span class="talk__n" aria-hidden="true">2</span><span><strong>A pilot proposal</strong> for a single workflow, with what gets done and when.</span></li>
+            <li><span class="talk__n" aria-hidden="true">3</span><span><strong>A 14-day pilot</strong>, measured from the agreed start date.</span></li>
+          </ol>
+        </div>
+        <div class="cpage__form">
+          <div class="contact-pending">
+            <p class="cform__title">To request an audit, send us an email.</p>
+            <div class="cform__links">
+            
+            <p><a href="mailto:hello@gracalabs.com">hello@gracalabs.com</a></p></div>
+          </div>
+        </div>
+      </div>
+      <dl class="cfacts">
+        <div><dt>Founded in</dt><dd>2026</dd></div>
+        <div><dt>Where we are</dt><dd>Graça, Lisbon</dd></div>
+        <div><dt>First pilot</dt><dd>14 days</dd></div>
+        <div><dt>Time in Lisbon</dt><dd><time class="lisboa-hora">—</time></dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame site-footer__row">
+      <div class="site-footer__sign">
+        <figure class="ascii ascii--detail footer__mark" data-ascii data-src="../assets/gravura-graca.webp" data-crop="0.15,0.04,0.34,0.4">
+          <img class="ascii__fallback" src="../assets/gravura-graca.webp" width="1120" height="740" alt="">
+          <pre class="ascii__out" aria-hidden="true"></pre>
+        </figure>
+        <p class="site-footer__tag">Made in Graça, Lisbon.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <div class="frame site-footer__base">
+      <p>Graça Labs · Lisbon · since 2026</p>
+      <p class="coords">38°42′59″N&nbsp;&nbsp;9°07′51″W</p>
+    </div>
+  </footer>
+</body>
+</html>

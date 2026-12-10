@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Graça Labs — Conceito B: As Duas Torres da Graça -->
+  <!-- Base/Miradouro -->
+  <rect x="8" y="50" width="48" height="6" fill="#f5f5f4"/>
+  <!-- Torre Esquerda -->
+  <path fill="#f5f5f4" fill-rule="evenodd" clip-rule="evenodd"
+    d="M12 48V18L19 10L26 18V48H12ZM17 24C17 22.3431 18.1193 21 19 21C19.8807 21 21 22.3431 21 24V31H17V24Z"/>
+  <!-- Torre Direita -->
+  <path fill="#f5f5f4" fill-rule="evenodd" clip-rule="evenodd"
+    d="M38 48V18L45 10L52 18V48H38ZM43 24C43 22.3431 44.1193 21 45 21C45.8807 21 47 22.3431 47 24V31H43V24Z"/>
+  <!-- Frontão central discreto / Portal -->
+  <path fill="#f5f5f4" d="M28 36H36V48H28V36ZM30 33L32 30L34 33H30Z"/>
+</svg>

@@ -11,7 +11,7 @@ Precisa de Node 18 ou mais recente. Não há dependências para instalar.
 npm run preview        # constrói para dist/ e serve em http://localhost:4321
 npm run build          # só constrói dist/ (é esta a pasta a publicar)
 npm run check          # verifica a página a 360–1920 px (precisa de Playwright)
-npm run check:release  # o mesmo, mas falha se faltar o email de contacto
+npm run check:release  # o mesmo, mas falha se faltar o endpoint Formspree
 npm run screenshots    # capturas a 1440 px e 390 px em screenshots/
 ```
 
@@ -84,16 +84,18 @@ liga cada página à sua tradução. Quem mudar texto numa língua deve mudar ta
 
 ## Filme de lançamento
 
-`film/index.html` é o filme de 45 s (inglês, 1920×1080), feito em HTML com `window.seek(segundos)`.
-Abre-se no browser para o ver em ciclo; `npm run film` exporta `film/graca-labs-launch-en-16x9.mp4`
-(precisa de `ffmpeg`). As capturas do site estão em `film/shots/`. Todos os números vêm do site:
-a escala do zoom e o exemplo do Taxímetro (5 pessoas, 8 h, 22 €/h, 50 %, 45 semanas → 19 800 €).
+`film/index.html` é o filme de 32 s (inglês, 1920×1080, 60 fps, 120 BPM), 100 % determinístico em código com `window.seek(segundos)`, gravura e mapa em ASCII ao vivo e som sintetizado (`-14 LUFS`).
+Abre-se no browser com controlos interativos (Espaço, ←/→, R); `npm run film` sintetiza o áudio e exporta `film/graca-labs-launch-en-16x9.mp4`
+(precisa de `ffmpeg` e Chromium headless). O mapa de ritmo está em `film/BEATMAP.md` e os dados verificados em `film/facts.md`. Todos os números vêm do site:
+a escala do zoom (`×1` a `×2 500`) e o exemplo do Taxímetro (5 pessoas, 8 h, 22 €/h, 50 %, 45 semanas → 19 800 €).
 
-## Em falta antes de publicar
+## Contacto e publicação
 
-- **Email de contacto.** Preencha `"email"` em `site.config.json`. Até lá, a página `contacto.html` mostra
-  um aviso visível no lugar do formulário e `npm run check:release` falha. Com o email, o build põe lá um
-  formulário (nome, email, empresa, mensagem) que abre o programa de email do visitante com a mensagem
-  escrita (`src/contact.js`). Não há servidor: nada é enviado sem o visitante carregar em enviar no email.
+- **Pedidos de auditoria.** Configure o URL público `https://formspree.io/f/…` em `formspreeEndpoint`
+  no `site.config.json` ou em `GRACA_FORMSPREE_ENDPOINT` no ambiente do build. O formulário envia
+  nome, email profissional, descrição e a estimativa do Taxímetro (quando disponível) ao Formspree.
+  Configure `hello@gracalabs.com` como destinatário no Formspree. O link de email continua disponível.
+- **Marcação direta.** Se existir um evento de 15 minutos no Cal.com, o respetivo URL em `bookingUrl`
+  acrescenta um link na página de contacto.
 - **Domínio.** Não está definido, por isso não há `canonical` nem tags Open Graph com URL absoluto.
 - Não há analytics nem redes sociais (de propósito).

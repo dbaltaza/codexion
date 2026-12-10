@@ -54,6 +54,14 @@
 
     <section class="frame calc" aria-label="Calculadora">
       <form class="calc__inputs" id="calc" novalidate>
+        <fieldset class="calc__presets" id="presets" hidden>
+          <legend>Comece por um exemplo do seu setor</legend>
+          <div class="calc__preset-options">
+            <button type="button" data-preset="hospitality">AL / Hotel</button>
+            <button type="button" data-preset="clinic">Clínica</button>
+            <button type="button" data-preset="office">Imobiliário / Contabilidade</button>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="pessoas">Pessoas a fazer este trabalho</label>
           <div class="field__row">
@@ -111,6 +119,7 @@
           <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
           <p class="ticker__note">O custo anual repartido de 1 de janeiro até este segundo.</p>
         </div>
+        <a class="button calc__audit" id="calc-audit" href="contacto.html">Pedir auditoria deste processo <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>

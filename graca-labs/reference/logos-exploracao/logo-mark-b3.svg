@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- B3: Torres da Graça + Arco do Miradouro + Estrela/Sinal -->
+  <!-- Torre Esquerda afilada com sineira -->
+  <path fill="#f5f5f4" fill-rule="evenodd" clip-rule="evenodd"
+    d="M13 46L15 19L20 10L25 19L27 46H13ZM18 24C18 22.6 18.9 21.5 20 21.5C21.1 21.5 22 22.6 22 24V32H18V24Z"/>
+  <!-- Torre Direita afilada com sineira -->
+  <path fill="#f5f5f4" fill-rule="evenodd" clip-rule="evenodd"
+    d="M37 46L39 19L44 10L49 19L51 46H37ZM42 24C42 22.6 42.9 21.5 44 21.5C45.1 21.5 46 22.6 46 24V32H42V24Z"/>
+  <!-- Centelha / Ponto de inteligência entre as torres -->
+  <path fill="#f5f5f4" d="M32 14L33.8 19.2L39 21L33.8 22.8L32 28L30.2 22.8L25 21L30.2 19.2L32 14Z"/>
+  <!-- Arco do Miradouro / Colina -->
+  <path fill="#f5f5f4" d="M8 54C16 48 48 48 56 54V58C46 53 18 53 8 58V54Z"/>
+</svg>

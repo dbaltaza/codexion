@@ -14,12 +14,20 @@
   const dec = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fields = ['pessoas', 'horas', 'custo', 'auto'];
+  const inputs = [...fields, 'semanas'];
   const KEY = 'graca-calc-v1';
+  const industryExamples = {
+    hospitality: { pessoas: 3, horas: 7, custo: 20, auto: 60, semanas: 48 },
+    clinic: { pessoas: 4, horas: 8, custo: 24, auto: 50, semanas: 46 },
+    office: { pessoas: 5, horas: 8, custo: 28, auto: 55, semanas: 45 },
+  };
+  const audit = $('calc-audit');
+  const auditPath = audit.getAttribute('href');
 
   // repor os valores da última visita, se houver
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) for (const k of [...fields, 'semanas']) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
+    if (saved) for (const k of inputs) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
   } catch {}
 
   // valor de um campo dentro do seu min e max; vazio ou inválido usa o último valor bom
@@ -42,7 +50,7 @@
     note.textContent = out ? T.range(num.format(+el.min), num.format(+el.max), show(id, ok)) : '';
     update();
   };
-  for (const id of [...fields, 'semanas']) {
+  for (const id of inputs) {
     const note = document.createElement('p');
     note.className = 'field__error'; note.id = id + '-erro'; note.setAttribute('aria-live', 'polite');
     $(id).setAttribute('aria-describedby', note.id);
@@ -53,7 +61,7 @@
   // cada slider e o seu campo numérico andam juntos
   for (const f of fields) {
     const n = $(f), r = $(f + '-r');
-    r.value = n.value;
+    r.value = val(f);
     r.addEventListener('input', () => { n.value = show(f, +r.value); n.closest('.field').querySelector('.field__error').textContent = ''; update(); });
     n.addEventListener('input', () => { if (n.value !== '') r.value = val(f); update(); });
   }
@@ -64,16 +72,27 @@
   const used = () => { if (ex) ex.hidden = true; };
   $('calc').addEventListener('input', used, { once: true });
 
-  // repor os valores de origem
-  $('reset').addEventListener('click', () => {
-    for (const id of [...fields, 'semanas']) {
-      const el = $(id); el.value = el.defaultValue; delete last[id];
-      const r = $(id + '-r'); if (r) r.value = el.defaultValue;
+  function applyValues(values) {
+    for (const id of inputs) {
+      const el = $(id); el.value = show(id, values[id]); delete last[id];
+      const r = $(id + '-r'); if (r) r.value = values[id];
       el.closest('.field').querySelector('.field__error').textContent = '';
       el.removeAttribute('aria-invalid');
     }
-    try { localStorage.removeItem(KEY); } catch {}
     update();
+  }
+  const presets = $('presets');
+  for (const button of presets.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      applyValues(industryExamples[button.dataset.preset]);
+      used();
+    });
+  }
+  presets.hidden = false;
+
+  // repor os valores de origem
+  $('reset').addEventListener('click', () => {
+    applyValues(Object.fromEntries(inputs.map(id => [id, Number($(id).defaultValue)])));
   });
   // a parte do slider à esquerda do botão fica preenchida
   const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
@@ -102,8 +121,12 @@
     $('r-horas').textContent = num.format(hours) + ' h';
     const fte = hours / (40 * w);   // uma pessoa a tempo inteiro = 40 h × semanas por ano
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? T.fte1 : T.fteN) : T.fteLow;
+    // O fragmento leva a estimativa ao formulário sem a enviar ao servidor.
+    const estimate = new URLSearchParams({ 'annual-hours': Math.round(hours), 'annual-cost': Math.round(year) });
+    audit.href = `${auditPath}#${estimate}`;
     bars(month);
-    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...fields, 'semanas'].map(k => [k, val(k)])))); } catch {}
+    tick();
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(inputs.map(k => [k, val(k)])))); } catch {}
   }
 
   // barras em ASCII do custo acumulado
@@ -126,7 +149,7 @@
     const start = new Date(now.getFullYear(), 0, 1), end = new Date(now.getFullYear() + 1, 0, 1);
     $('r-tick').textContent = eurC.format(year * (now - start) / (end - start));
   }
-  update(); tick();
+  update();
   // o contador só corre enquanto está à vista
   let timer = null;
   const run = on => { clearInterval(timer); timer = on ? setInterval(tick, calm ? 1000 : 250) : null; };
