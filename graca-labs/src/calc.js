@@ -70,17 +70,22 @@
   $('calc').addEventListener('submit', e => e.preventDefault());
   // a nota de exemplo sai assim que a pessoa mexe num valor
   const ex = $('r-example');
-  const used = () => { if (ex) ex.hidden = true; };
+  const used = () => {
+    if (!ex || ex.hidden) return;
+    if (calm) { ex.hidden = true; return; }
+    ex.classList.add('is-leaving');
+    setTimeout(() => { ex.hidden = true; }, 250);
+  };
   $('calc').addEventListener('input', used, { once: true });
 
-  function applyValues(values) {
+  function applyValues(values) {   // exemplo ou repor: os números contam até ao novo valor
     for (const id of inputs) {
       const el = $(id); el.value = show(id, values[id]); delete last[id];
       const r = $(id + '-r'); if (r) r.value = values[id];
       el.closest('.field').querySelector('.field__error').textContent = '';
       el.removeAttribute('aria-invalid');
     }
-    update();
+    update(true);
   }
   const presets = $('presets');
   for (const button of presets.querySelectorAll('[data-preset]')) {
@@ -108,18 +113,36 @@
   }
   let year = 0, say;
 
-  function update() {
+  // Mostra os números do resultado; com `animar`, contam do valor que se vê até ao novo (450 ms)
+  let visto = null, contagem = 0;
+  function mostrar(para, animar) {
+    const de = visto ?? para;
+    const escrever = v => {
+      visto = v;
+      $('r-ano').textContent = $('peek-v').textContent = eur.format(v.ano);
+      $('r-mes').textContent = $('r-mes2').textContent = eur.format(v.mes);
+      $('r-horas').textContent = num.format(v.horas) + ' h';
+    };
+    cancelAnimationFrame(contagem);
+    if (!animar || calm) return escrever(para);
+    const inicio = performance.now();
+    const passo = agora => {
+      const k = 1 - (1 - Math.min(1, (agora - inicio) / 450)) ** 3;
+      escrever({ ano: de.ano + (para.ano - de.ano) * k, mes: de.mes + (para.mes - de.mes) * k, horas: de.horas + (para.horas - de.horas) * k });
+      if (k < 1) contagem = requestAnimationFrame(passo);
+    };
+    contagem = requestAnimationFrame(passo);
+  }
+
+  function update(animar = false) {
     const { horasAno: hours, custoAno, custoMes: month, equivalenteTempoInteiro: fte } = calcular({
       pessoas: val('pessoas'), horas: val('horas'), custo: val('custo'), auto: val('auto'), semanas: val('semanas'),
     });
     year = custoAno;
-    $('r-ano').textContent = eur.format(year);
-    $('peek-v').textContent = eur.format(year);
+    mostrar({ ano: year, mes: month, horas: hours }, animar);
     // só o total anual é anunciado, e só quando os valores param de mexer
     clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `${T.year}: ${eur.format(year)}`; }, 700);
     for (const f of fields) fill($(f + '-r'));
-    $('r-mes').textContent = $('r-mes2').textContent = eur.format(month);
-    $('r-horas').textContent = num.format(hours) + ' h';
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? T.fte1 : T.fteN) : T.fteLow;
     // O fragmento leva a estimativa ao formulário sem a enviar ao servidor.
     const estimate = new URLSearchParams({ 'annual-hours': Math.round(hours), 'annual-cost': Math.round(year) });

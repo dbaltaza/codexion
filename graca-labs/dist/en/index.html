@@ -13,7 +13,7 @@
   <meta name="color-scheme" content="light">
   <script>
     // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
-    (d => { d.classList.add('js'); try { history.scrollRestoration = 'manual'; var rf = document.referrer, interno = rf && new URL(rf).origin === location.origin; if (location.hash && !interno) history.replaceState(null, '', location.pathname + location.search); if (!location.hash) addEventListener('pageshow', function () { scrollTo(0, 0); }); } catch (e) {} try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+    (d => { d.classList.add('js'); try { history.scrollRestoration = 'manual'; var rf = document.referrer, interno = rf && new URL(rf).origin === location.origin; if (location.hash && !interno) history.replaceState(null, '', location.pathname + location.search); if (!location.hash) addEventListener('pageshow', function () { scrollTo({ top: 0, behavior: 'instant' }); }); } catch (e) {} try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
   </script>
   <link rel="preload" href="../assets/fonts/merriweather-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -57,7 +57,6 @@
       </figure>
 
       <div class="hero__text">
-        <p class="label">Lisbon, PT · GDPR &amp; EU AI Act Ready</p>
         <h1 id="hero-title"><span>Stop paying your team</span><br> <span>to copy-paste.</span></h1>
         <p class="lede">We build private AI workflows and booking agents for hospitality, clinics and back-office teams. Pilot deployed in 14 days.</p>
         <div class="hero__actions">
@@ -106,7 +105,6 @@
 
     <section class="frame build" aria-labelledby="build-title">
       <div class="build__head" data-reveal>
-        <p class="label">Security and privacy</p>
         <h2 id="build-title">Built for European privacy standards.</h2>
         <p class="build__sub">We assess GDPR and EU AI Act requirements for each workflow. Before deployment, we agree on who can access the data, how long to keep it and when a person should step in.</p>
       </div>

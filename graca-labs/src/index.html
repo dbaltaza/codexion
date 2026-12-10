@@ -14,7 +14,7 @@
   <meta name="color-scheme" content="light">
   <script>
     // js ligado; na primeira abertura da sessão, mostra o ecrã de entrada
-    (d => { d.classList.add('js'); try { history.scrollRestoration = 'manual'; var rf = document.referrer, interno = rf && new URL(rf).origin === location.origin; if (location.hash && !interno) history.replaceState(null, '', location.pathname + location.search); if (!location.hash) addEventListener('pageshow', function () { scrollTo(0, 0); }); } catch (e) {} try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
+    (d => { d.classList.add('js'); try { history.scrollRestoration = 'manual'; var rf = document.referrer, interno = rf && new URL(rf).origin === location.origin; if (location.hash && !interno) history.replaceState(null, '', location.pathname + location.search); if (!location.hash) addEventListener('pageshow', function () { scrollTo({ top: 0, behavior: 'instant' }); }); } catch (e) {} try { if (!sessionStorage.getItem('graca-aberto') && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('is-loading'); } catch (e) {} })(document.documentElement);
   </script>
   <link rel="preload" href="assets/fonts/merriweather-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +58,6 @@
       </figure>
 
       <div class="hero__text">
-        <p class="label">Lisboa · Preparado para o RGPD e o Regulamento da IA</p>
         <h1 id="hero-title"><span>Deixe de pagar à equipa</span><br> <span>para copiar e colar.</span></h1>
         <p class="lede">Criamos automações privadas com IA para alojamento, clínicas e equipas administrativas. Piloto em produção em 14 dias.</p>
         <div class="hero__actions">
@@ -107,7 +106,6 @@
 
     <section class="frame build" aria-labelledby="build-title">
       <div class="build__head" data-reveal>
-        <p class="label">Segurança e privacidade</p>
         <h2 id="build-title">Concebido para as normas europeias de privacidade.</h2>
         <p class="build__sub">Avaliamos os requisitos do RGPD e do Regulamento da IA para cada fluxo. Antes de o pôr em produção, definimos quem acede aos dados, quanto tempo são guardados e quando deve intervir uma pessoa.</p>
       </div>

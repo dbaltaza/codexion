@@ -10,7 +10,7 @@
   const RING_SPEED = 13;                  // linhas por segundo das ondas dos sinos
 
   // ---- entrada suave -------------------------------------------------------
-  // fica até as letras e as imagens estarem prontas (no mínimo 0,9 s, no máximo 2,6 s)
+  // fica até as letras e as imagens estarem prontas (no mínimo 0,6 s, no máximo 2,6 s)
   const root = document.documentElement;
   const ready = new Promise(resolve => {
     if (!root.classList.contains('is-loading')) return resolve();
@@ -27,11 +27,11 @@
         root.classList.remove('is-loading');
         try { sessionStorage.setItem('graca-aberto', '1'); } catch {}
         resolve();
-        setTimeout(() => loader.remove(), 800);
-      }, 350);
+        setTimeout(() => loader.remove(), 600);
+      }, 300);
     };
     Promise.race([
-      Promise.all([loaded, fonts, new Promise(r => setTimeout(r, 900))]),
+      Promise.all([loaded, fonts, new Promise(r => setTimeout(r, 600))]),
       new Promise(r => setTimeout(r, 2600)),
     ]).then(done);
   });

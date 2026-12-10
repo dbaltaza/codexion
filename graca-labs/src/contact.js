@@ -3,6 +3,7 @@
   const form = document.getElementById('cform');
   if (!form) return;
   const en = document.documentElement.lang.startsWith('en');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.hash.slice(1));
   const hours = params.get('annual-hours') || '';
   const cost = params.get('annual-cost') || '';
@@ -55,9 +56,11 @@
         signal: controller.signal,
       });
       if (response.ok) {
+        if (!calm) { fields.classList.add('is-sent'); await new Promise(r => setTimeout(r, 250)); }
         fields.hidden = true;
         form.reset();
         status.textContent = messages.success;
+        status.classList.add('is-success');
       } else {
         status.textContent = response.status === 429 ? messages.limited : messages.failure;
       }

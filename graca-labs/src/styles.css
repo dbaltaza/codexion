@@ -190,10 +190,8 @@ p.statement { text-wrap: pretty; }
 html:not(.js) .hero__art { mix-blend-mode: multiply; }
 html:not(.js) .hero__art .ascii__fallback { opacity: .8; filter: grayscale(1) invert(1) contrast(1.25); }
 
-.hero__text { position: relative; z-index: 1; display: grid; justify-items: center; margin-top: -1.5rem; }
-.hero .label { justify-content: center; padding: .3rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink-2); font-size: .875rem; }
+.hero__text { position: relative; z-index: 1; display: grid; justify-items: center; margin-top: -1rem; }
 .hero h1 span { display: inline-block; }
-.hero .label::before { display: none; }
 .hero h1 {
   margin-top: .8rem;
   font-size: clamp(1.8rem, .85rem + 3.15vw, 4.1rem);
@@ -246,7 +244,7 @@ p.statement__rest {
 .example__title { color: var(--ink); }
 @media (hover: hover) { .example:not([open]) summary:hover .example__title { color: var(--accent); } }
 /* um + que roda para × ao abrir */
-.example__icon { position: relative; flex: none; width: 1rem; height: 1rem; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.example__icon { position: relative; flex: none; width: 1rem; height: 1rem; transition: transform .35s var(--ease-out); }
 .example__icon::before, .example__icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -.75px; background: var(--muted); }
 .example__icon::after { transform: rotate(90deg); }
 .example[open] .example__icon { transform: rotate(45deg); }
@@ -256,14 +254,14 @@ p.statement__rest {
 /* abrir e fechar com altura animada onde o browser deixa */
 @supports (interpolate-size: allow-keywords) {
   .examples__list { interpolate-size: allow-keywords; }
-  .example::details-content { height: 0; overflow: clip; transition: height .4s cubic-bezier(.2,.7,.2,1), content-visibility .4s allow-discrete; }
+  .example::details-content { height: 0; overflow: clip; transition: height .4s var(--ease-out), content-visibility .4s allow-discrete; }
   .example[open]::details-content { height: auto; }
 }
-.example[open] .example__body { animation: example-in .45s cubic-bezier(.2,.7,.2,1); }
-@keyframes example-in { from { opacity: 0; transform: translateY(-.4rem); } }
+.example__body { transition: opacity .35s var(--ease-out), translate .35s var(--ease-out); }
+@starting-style { .example[open] .example__body { opacity: 0; translate: 0 -.4rem; } }
 @media (prefers-reduced-motion: reduce) {
   .example__icon, .example::details-content { transition: none; }
-  .example[open] .example__body { animation: none; }
+  .example__body { transition: none; }
 }
 @media (max-width: 59.99em) {
   .examples h2, .examples__list { grid-column: 1 / -1; }
@@ -331,7 +329,6 @@ p.statement__rest {
 .build__head {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 1.25rem clamp(2rem, 5vw, 5rem);
 }
-.build__head .label { grid-column: 1 / -1; }
 .build h2 { font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
 .build__sub { max-width: 40ch; color: var(--muted); font-size: clamp(1rem, .95rem + .25vw, 1.2rem); }
 /* calçada portuguesa em "mar largo": pedras miúdas e uma onda clara que atravessa a página */
@@ -513,14 +510,14 @@ p.statement__rest {
 /* ---------- Entradas (só com JS e sem reduced-motion) --------------------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .hero__text > :not(h1), .js .hero h1 span {
-    opacity: 0; filter: blur(8px); translate: 0 .5rem;
-    animation: focus-in 1.1s var(--ease-out) forwards;
+    opacity: 0; filter: blur(4px); translate: 0 .5rem;
+    animation: focus-in .6s var(--ease-out) forwards;
   }
-  .js .hero h1 span { translate: 0 .6em; animation-duration: 1.3s; animation-delay: .12s; }
-  .js .hero h1 span + span { animation-delay: .26s; }
-  .js .hero__text > :nth-child(3) { animation-delay: .5s; }
-  .js .hero__text > :nth-child(4) { animation-delay: .64s; }
-  .js .hero__art { opacity: 0; animation: fade .6s ease-out forwards; }
+  .js .hero h1 span { translate: 0 .6em; }
+  .js .hero h1 span + span { animation-delay: .08s; }
+  .js .hero__text > :nth-child(2) { animation-delay: .16s; }
+  .js .hero__text > :nth-child(3) { animation-delay: .24s; }
+  .js .hero__art { opacity: 0; animation: fade .5s var(--ease-out) forwards; }
 
   .js [data-reveal] {
     opacity: 0; translate: 0 .75rem;
@@ -563,7 +560,7 @@ p.statement__rest {
 .loader__mark {
   display: flex; align-items: center; gap: .6rem;
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em;
-  opacity: 0; filter: blur(6px); animation: focus-in .9s var(--ease-out) .1s forwards;
+  opacity: 0; filter: blur(6px); animation: focus-in .6s var(--ease-out) .1s forwards;
 }
 .loader__line { position: relative; width: 9rem; height: 1px; background: var(--line); overflow: hidden; }
 .loader__fill {
@@ -572,10 +569,10 @@ p.statement__rest {
 }
 .loader__coords {
   font-size: .6875rem; color: var(--dim); letter-spacing: .02em;
-  opacity: 0; animation: fade .8s ease-out .35s forwards;
+  opacity: 0; animation: fade .5s var(--ease-out) .25s forwards;
 }
-.loader.is-leaving { opacity: 0; transition: opacity .7s var(--ease-out); pointer-events: none; }
-.loader.is-leaving .loader__in { translate: 0 -.5rem; filter: blur(4px); transition: translate .7s var(--ease-out), filter .7s var(--ease-out); }
+.loader.is-leaving { opacity: 0; transition: opacity .5s var(--ease-out); pointer-events: none; }
+.loader.is-leaving .loader__in { translate: 0 -.5rem; filter: blur(4px); transition: translate .5s var(--ease-out), filter .5s var(--ease-out); }
 /* o hero só começa a entrar quando o ecrã de entrada sai */
 .is-loading .hero__text > *, .is-loading .hero h1 span, .is-loading .hero__art { animation-play-state: paused; }
 .is-loading body { overflow: hidden; }
@@ -707,8 +704,7 @@ p.statement__rest {
   font-weight: 400; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums; color: var(--ink);
 }
-.ticker__dot { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--accent); animation: talk-pulse 2.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ticker__dot { animation: none; } }
+.ticker__dot { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--accent); }
 .calc__peek {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
@@ -769,3 +765,12 @@ p.statement__rest {
 .hero { min-height: calc(100svh - 4.25rem); align-content: center; }
 @media (max-width: 59.99em) { .hero { min-height: calc(100svh - 3.75rem); } }
 @media (max-width: 37.49em) { .hero { min-height: calc(100svh - 6.25rem); } }
+
+/* O Taxímetro e o formulário explicam a mudança em vez de a fazerem de repente */
+@media (prefers-reduced-motion: no-preference) {
+  .calc__example { transition: opacity .25s var(--ease-out), translate .25s var(--ease-out); }
+  .calc__example.is-leaving { opacity: 0; translate: 0 -.25rem; }
+  .cform__fields { transition: opacity .25s var(--ease-out); }
+  .cform__fields.is-sent { opacity: 0; }
+  .cform__status.is-success { animation: focus-in .4s var(--ease-out) both; opacity: 0; filter: blur(4px); translate: 0 .5rem; }
+}
