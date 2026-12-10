@@ -150,11 +150,11 @@
     }
     layout() {
       const box = this.el.getBoundingClientRect();
-      this.crop = box.width < 640 ? this.cropSm : this.cropLg;   // no telemóvel, só as torres
+      this.crop = innerWidth < 640 ? this.cropSm : this.cropLg;   // no telemóvel, só as torres
       const [cx, cy, cw, ch] = this.crop;
       const iw = this.img.naturalWidth, ih = this.img.naturalHeight;
       const sw = iw * cw, sh = ih * ch;
-      const cols = this.hero ? (box.width < 640 ? 130 : 210) : 72;
+      const cols = this.hero ? (innerWidth < 640 ? 130 : 210) : 72;
       const rows = Math.round(cols * (sh / sw) * CELL);
       this.sample(cols, rows, (g, w, h) => g.drawImage(this.img, iw * cx, ih * cy, sw, sh, 0, 0, w, h));
       // o preto do papel fica vazio; meios-tons sobem
@@ -486,9 +486,9 @@
   const toggle = document.getElementById('motion-toggle');
   if (toggle && !calm) {
     const label = () => { toggle.setAttribute('aria-pressed', String(paused)); toggle.textContent = paused ? (EN ? 'Resume animation' : 'Retomar animação') : (EN ? 'Pause animation' : 'Pausar animação'); };
-    toggle.hidden = false; label();
+    toggle.hidden = false; label(); document.documentElement.classList.toggle('motion-off', paused);
     toggle.addEventListener('click', () => {
-      paused = !paused; label();
+      paused = !paused; label(); document.documentElement.classList.toggle('motion-off', paused);
       try { localStorage.setItem('graca-motion', paused ? 'off' : 'on'); } catch {}
       if (!paused) loop();
     });
