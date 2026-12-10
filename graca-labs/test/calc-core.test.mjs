@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../src/calc-core.js';
 
-const { LIMITES, parse, lerCampo, calcular, barras, acumuladoAno } = globalThis.GracaCalc;
+const { LIMITES, parse, lerCampo, calcular, barras, acumuladoAno, lerLigacao, escreverLigacao } = globalThis.GracaCalc;
 const EXEMPLO = { pessoas: 5, horas: 8, custo: 22, auto: 50, semanas: 45 };   // os valores de origem do site
 
 test('parse: português e inglês', () => {
@@ -68,4 +68,14 @@ test('os limites do código batem com os do HTML (PT e EN)', () => {
       assert.deepEqual([+m[1], +m[2]], [min, max], `${pagina}: limites de ${id}`);
     }
   }
+});
+
+test('ligação partilhável: ida e volta, limites e lixo', () => {
+  assert.equal(escreverLigacao(EXEMPLO), 'people=5&hours=8&rate=22&share=50&weeks=45');
+  assert.deepEqual(lerLigacao('?' + escreverLigacao(EXEMPLO)), EXEMPLO);
+  assert.deepEqual(lerLigacao('?people=12&hours=7.5'), { pessoas: 12, horas: 7.5 });
+  assert.deepEqual(lerLigacao('?share=250&weeks=0'), { auto: 100, semanas: 1 });   // fora dos limites: encosta ao limite
+  assert.deepEqual(lerLigacao('?people=abc&hours=6'), { horas: 6 });              // um valor inválido não estraga os outros
+  assert.equal(lerLigacao('?people=&utm_source=x'), null);
+  assert.equal(lerLigacao(''), null);
 });

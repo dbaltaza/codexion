@@ -45,6 +45,8 @@ substituir o WebP: o ASCII é gerado a partir dele. Funciona melhor com traço c
 A fórmula e os limites estão explicados na própria página. Os últimos valores ficam guardados no
 browser de quem os usa (`localStorage`). Os valores iniciais (5 pessoas, 8 h, 22 €/h, 50 %, 45 semanas)
 são só ponto de partida e estão nos atributos `value` dos campos.
+Os valores também ficam no endereço (`?people=5&hours=8&rate=22&share=50&weeks=45`), para se poder
+partilhar uma estimativa; uma ligação destas ganha aos valores guardados. A leitura está em `lerLigacao` (`calc-core.js`).
 
 ## Gravura em ASCII e movimento
 

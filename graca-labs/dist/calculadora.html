@@ -48,7 +48,6 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <p class="calc-head__name">Taxímetro</p>
       <h1 id="calc-title">Quanto custa não automatizar?</h1>
       <p class="lede">Some as horas que a equipa passa em tarefas repetitivas (copiar dados, preencher, validar, reencaminhar) e veja quanto isso custa por ano.</p>
     </section>
@@ -58,9 +57,9 @@
         <fieldset class="calc__presets" id="presets" hidden>
           <legend>Comece por um exemplo do seu setor</legend>
           <div class="calc__preset-options">
-            <button type="button" data-preset="hospitality">AL / Hotel</button>
+            <button type="button" data-preset="hospitality">Alojamento local e hotéis</button>
             <button type="button" data-preset="clinic">Clínica</button>
-            <button type="button" data-preset="office">Imobiliário / Contabilidade</button>
+            <button type="button" data-preset="office">Imobiliário e contabilidade</button>
           </div>
         </fieldset>
         <div class="field">
@@ -71,25 +70,26 @@
           </div>
         </div>
         <div class="field">
-          <label for="horas">Horas por semana, por pessoa, em tarefas repetitivas</label>
+          <label for="horas">Horas por semana, por pessoa</label>
+          <p class="field__hint">Só o tempo em tarefas repetitivas: copiar, preencher, verificar, reencaminhar.</p>
           <div class="field__row">
-            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Horas por semana, por pessoa, em tarefas repetitivas">
+            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Horas por semana, por pessoa">
             <span class="field__input"><input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">h</span></span>
           </div>
         </div>
         <div class="field">
-          <label for="custo">Custo por hora de uma pessoa (€)</label>
+          <label for="custo">Custo por hora</label>
           <p class="field__hint">Salário com encargos, a dividir pelas horas trabalhadas.</p>
           <div class="field__row">
-            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Custo por hora de uma pessoa (€)">
+            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Custo por hora">
             <span class="field__input"><input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">€/h</span></span>
           </div>
         </div>
         <div class="field">
-          <label for="auto">Parte que podia ser automática (%)</label>
+          <label for="auto">Parte que podia ser automática</label>
           <p class="field__hint">Raramente é tudo. Se não souber, comece por metade.</p>
           <div class="field__row">
-            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Parte que podia ser automática (%)">
+            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Parte que podia ser automática">
             <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
           </div>
         </div>
@@ -115,12 +115,13 @@
           <div><dt>Horas por ano</dt><dd id="r-horas">—</dd></div>
           <div><dt>Equivale a</dt><dd id="r-fte">—</dd></div>
         </dl>
-        <div class="ticker">
-          <p class="label">Este ano, até agora</p>
-          <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
-          <p class="ticker__note">O custo anual repartido de 1 de janeiro até este segundo.</p>
-        </div>
+        <p class="calc__working" id="r-working"></p>
+        <p class="ticker">Este ano, até hoje: <strong id="r-tick">—</strong>, a contar de 1 de janeiro.</p>
         <a class="button calc__audit" id="calc-audit" href="contacto.html">Pedir auditoria deste processo</a>
+        <div class="calc__foot">
+          <button type="button" class="calc__share" id="share" hidden>Copiar ligação para esta estimativa</button>
+          <p class="calc__disclaimer">Uma estimativa feita com os seus valores, não um orçamento.</p>
+        </div>
         </div>
       </div>
     </section>
@@ -130,7 +131,7 @@
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">
         <h2 id="wait-title">Cada mês sem automatizar soma <span id="r-mes2">—</span>.</h2>
-        <pre class="bars" id="bars" aria-hidden="true"></pre>
+        <div class="bars" id="bars" aria-hidden="true"></div>
         <table class="wait__table">
           <caption class="sr-only">Custo acumulado por tempo de espera</caption>
           <thead><tr><th scope="col">Se adiar</th><th scope="col">Custo acumulado</th></tr></thead>
@@ -141,11 +142,13 @@
 
     <section class="frame method" aria-labelledby="method-title">
       <div class="method__inner">
-        <h2 id="method-title" class="label">Como fazemos a conta</h2>
+        <h2 id="method-title">Como fazemos a conta</h2>
+        <div class="method__body">
         <p><code>pessoas × horas por semana × parte automática × semanas por ano</code> dá as horas por ano.
           Vezes o custo por hora dá o custo por ano. «Equivale a» divide as horas por 40 horas × semanas por ano.</p>
         <p>É uma estimativa do tempo pago que vai para trabalho automatizável, não uma promessa de poupança:
           automatizar tem custos próprios e nem todas as horas libertadas viram dinheiro. Serve para decidir se vale a pena olhar com atenção.</p>
+        </div>
       </div>
     </section>
 
@@ -154,8 +157,10 @@
   <section class="closing" aria-labelledby="fecho-title">
     <div class="frame closing__inner">
       <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Em Lisboa são <time class="lisboa-hora">—</time></p>
-      <h2 id="fecho-title" class="closing__title">Quer ver isto com números reais?</h2>
-      <p class="closing__sub">Olhamos para os processos da sua equipa e dizemos-lhe onde a automação paga.</p>
+      <div class="closing__text">
+        <h2 id="fecho-title" class="closing__title">Quer ver isto com números reais?</h2>
+        <p class="closing__sub">Olhamos para os processos da sua equipa e dizemos-lhe onde a automação paga.</p>
+      </div>
       <div class="closing__actions">
         <a class="button" href="contacto.html">Vamos conversar</a>
       </div>

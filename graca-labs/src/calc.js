@@ -1,16 +1,20 @@
 // Calculadora: custo anual de tarefas repetitivas que podiam ser automáticas.
 (() => {
-  const { LIMITES, lerCampo, calcular, barras: calcularBarras, acumuladoAno } = globalThis.GracaCalc;
+  const { LIMITES, lerCampo, calcular, barras: calcularBarras, acumuladoAno, lerLigacao, escreverLigacao } = globalThis.GracaCalc;
   const $ = id => document.getElementById(id);
   const en = document.documentElement.lang.startsWith('en');
   const LOC = en ? 'en-GB' : 'pt-PT';
   const T = en
     ? { range: (a, b, c) => `Use a value between ${a} and ${b}. It is now ${c}.`, year: 'Cost per year', months: 'months',
-        fte1: ' full-time person', fteN: ' full-time people', fteLow: 'less than 0.1 people' }
+        fte1: ' full-time person', fteN: ' full-time people', fteLow: 'less than 0.1 people',
+        working: (p, h, a, s, horas, c, ano) => `${p} ${p === '1' ? 'person' : 'people'} × ${h} h a week × ${a}% × ${s} weeks = ${horas} h × ${c}/h = ${ano}`,
+        copied: 'Link copied', copyFail: 'Copy the address from the address bar' }
     : { range: (a, b, c) => `Use um valor entre ${a} e ${b}. Ficou ${c}.`, year: 'Custo por ano', months: 'meses',
-        fte1: ' pessoa a tempo inteiro', fteN: ' pessoas a tempo inteiro', fteLow: 'menos de 0,1 pessoas' };
+        fte1: ' pessoa a tempo inteiro', fteN: ' pessoas a tempo inteiro', fteLow: 'menos de 0,1 pessoas',
+        working: (p, h, a, s, horas, c, ano) => `${p} ${p === '1' ? 'pessoa' : 'pessoas'} × ${h} h por semana × ${a}% × ${s} semanas = ${horas} h × ${c}/h = ${ano}`,
+        copied: 'Ligação copiada', copyFail: 'Copie o endereço da barra do navegador' };
   const eur = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
-  const eurC = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+  const eurH = new Intl.NumberFormat(LOC, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: 'always' });
   const num = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0, useGrouping: 'always' });
   const dec = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,10 +29,15 @@
   const audit = $('calc-audit');
   const auditPath = audit.getAttribute('href');
 
-  // repor os valores da última visita, se houver
+  // uma ligação partilhada ganha aos valores da última visita
   let restored = false;
+  const shared = lerLigacao(location.search);
+  if (shared) {
+    for (const k of inputs) if (shared[k] != null) $(k).value = en ? String(shared[k]) : String(shared[k]).replace('.', ',');
+    restored = true;
+  }
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const saved = shared ? null : JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved) {
       for (const k of inputs) if (saved[k] != null) $(k).value = en ? String(saved[k]) : String(saved[k]).replace('.', ',');
       restored = true;
@@ -146,34 +155,46 @@
     year = custoAno;
     mostrar({ ano: year, mes: month, horas: hours }, animar);
     // só o total anual é anunciado, e só quando os valores param de mexer
-    clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `${T.year}: ${eur.format(year)}`; }, 700);
+    clearTimeout(say); say = setTimeout(() => { $('r-status').textContent = `${T.year}: ${eur.format(year)}`; link(); }, 700);
     for (const f of fields) fill($(f + '-r'));
     $('r-fte').textContent = fte >= 0.1 ? dec.format(fte) + (fte >= 0.95 && fte < 1.05 ? T.fte1 : T.fteN) : T.fteLow;
     // O fragmento leva a estimativa ao formulário sem a enviar ao servidor.
     const estimate = new URLSearchParams({ 'annual-hours': Math.round(hours), 'annual-cost': Math.round(year) });
     audit.href = `${auditPath}#${estimate}`;
     bars(month);
-    tick();
+    const v = Object.fromEntries(inputs.map(k => [k, val(k)]));
+    $('r-working').textContent = T.working(num.format(v.pessoas), dec.format(v.horas), num.format(v.auto), num.format(v.semanas),
+      num.format(hours), eurH.format(v.custo), eur.format(year));
+    $('r-tick').textContent = eur.format(acumuladoAno(year, new Date()));
     try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(inputs.map(k => [k, val(k)])))); } catch {}
   }
 
-  // barras em ASCII do custo acumulado
+  // barras do custo acumulado: a mais longa é a de 24 meses
   function bars(month) {
-    const width = innerWidth < 600 ? 22 : 48;
+    const width = 100;
     const rows = calcularBarras(month, width);
-    $('bars').textContent = rows.map(r => `${String(r.meses).padStart(2)} ${T.months.padEnd(6)} ${'█'.repeat(r.cheio)}${'·'.repeat(width - r.cheio)}  ${eur.format(r.custo)}`).join('\n');
+    $('bars').innerHTML = rows.map(r => `<div class="bars__row"><span class="bars__when">${r.meses} ${T.months}</span><span class="bars__track"><span class="bars__fill" style="width:${r.cheio}%"></span></span><span class="bars__value">${eur.format(r.custo)}</span></div>`).join('');
     $('wait-rows').innerHTML = rows.map(r => `<tr><td>${r.meses} ${T.months}</td><td>${eur.format(r.custo)}</td></tr>`).join('');
   }
 
-  // acumulado do ano: o custo anual repartido de 1 de janeiro (hora local) até agora
-  function tick() {
-    $('r-tick').textContent = eurC.format(acumuladoAno(year, new Date()));
+  // a ligação no endereço acompanha os valores; com os valores de origem, o endereço fica limpo
+  function link() {
+    const v = Object.fromEntries(inputs.map(k => [k, val(k)]));
+    const origem = inputs.every(k => v[k] === Number($(k).defaultValue));
+    history.replaceState(null, '', origem ? location.pathname : `${location.pathname}?${escreverLigacao(v)}`);
   }
+  const share = $('share');
+  share.hidden = false;
+  share.addEventListener('click', async () => {
+    link();
+    let ok = true;
+    try { await navigator.clipboard.writeText(location.href); } catch { ok = false; }
+    $('r-status').textContent = ok ? T.copied : T.copyFail;
+    if (!ok) return;
+    const label = share.textContent;
+    share.textContent = T.copied;
+    setTimeout(() => { share.textContent = label; }, 2000);
+  });
   update();
-  // o contador só corre enquanto está à vista
-  let timer = null;
-  const run = on => { clearInterval(timer); timer = on ? setInterval(tick, calm ? 1000 : 250) : null; };
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => run(e.isIntersecting)).observe($('r-tick'));
-  else run(true);
   addEventListener('resize', update);
 })();

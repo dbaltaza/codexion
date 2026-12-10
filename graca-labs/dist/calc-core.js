@@ -43,11 +43,30 @@
     return linhas.map(l => ({ ...l, cheio: Math.max(l.custo > 0 ? 1 : 0, Math.round(l.custo / maior * largura)) }));
   }
 
+  // A ligação partilhável: ?people=5&hours=8&rate=22&share=50&weeks=45, sempre com ponto decimal
+  const NOMES_NA_LIGACAO = { pessoas: 'people', horas: 'hours', custo: 'rate', auto: 'share', semanas: 'weeks' };
+
+  // Os valores que a ligação traz, já dentro dos limites; null se não trouxer nenhum válido
+  function lerLigacao(search) {
+    const q = new URLSearchParams(search);
+    const valores = {};
+    for (const [id, nome] of Object.entries(NOMES_NA_LIGACAO)) {
+      if (!q.has(nome)) continue;
+      const { valor } = lerCampo(id, q.get(nome), 'en');
+      if (valor !== null) valores[id] = valor;
+    }
+    return Object.keys(valores).length ? valores : null;
+  }
+
+  function escreverLigacao(valores) {
+    return new URLSearchParams(Object.entries(NOMES_NA_LIGACAO).map(([id, nome]) => [nome, String(valores[id])])).toString();
+  }
+
   // O custo anual repartido de 1 de janeiro (hora local) até `agora`
   function acumuladoAno(custoAno, agora) {
     const inicio = new Date(agora.getFullYear(), 0, 1), fim = new Date(agora.getFullYear() + 1, 0, 1);
     return custoAno * (agora - inicio) / (fim - inicio);
   }
 
-  root.GracaCalc = { LIMITES, parse, lerCampo, calcular, barras, acumuladoAno };
+  root.GracaCalc = { LIMITES, parse, lerCampo, calcular, barras, acumuladoAno, lerLigacao, escreverLigacao };
 })(globalThis);

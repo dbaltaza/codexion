@@ -34,7 +34,11 @@ const pages = [
     submit: 'Pedir auditoria',
     book: 'Ou marque já 15 minutos',
     fallback: 'Também pode escrever para',
-    pending: 'Para pedir uma auditoria, envie-nos um email.',
+    pending: 'Conte-nos a tarefa por email.',
+    pendingNote: 'Bastam umas linhas: que tarefa é, com que frequência acontece e que programas usa.',
+    pendingButton: 'Enviar email', pendingOr: 'ou escreva para',
+    mailSubject: 'Pedido de auditoria',
+    mailBody: 'A tarefa:\n\nCom que frequência acontece:\n\nProgramas que usa:\n',
   },
   {
     path: 'en/contact.html',
@@ -47,7 +51,11 @@ const pages = [
     submit: 'Request an audit',
     book: 'Or pick a 15-minute slot directly',
     fallback: 'You can also email',
-    pending: 'To request an audit, send us an email.',
+    pending: 'Tell us about the task by email.',
+    pendingNote: 'A few lines are enough: what the task is, how often it happens and which tools it touches.',
+    pendingButton: 'Email us', pendingOr: 'or write to',
+    mailSubject: 'Audit request',
+    mailBody: 'The task:\n\nHow often it happens:\n\nTools involved:\n',
   },
 ];
 
@@ -57,9 +65,13 @@ function contactBlock(copy) {
             ${safeAddress ? `<p>${endpoint ? copy.fallback + ' ' : ''}<a href="mailto:${safeAddress}">${safeAddress}</a></p>` : ''}`;
 
   if (!endpoint) {
+    // sem formulário: um email já com assunto e as três perguntas que interessam
+    const mail = `mailto:${safeAddress}?subject=${encodeURIComponent(copy.mailSubject)}&amp;body=${encodeURIComponent(copy.mailBody)}`;
     return `<div class="contact-pending">
             <p class="cform__title">${copy.pending}</p>
-            <div class="cform__links">${links}</div>
+            <p class="contact-pending__note">${copy.pendingNote}</p>
+            ${safeAddress ? `<p class="contact-pending__actions"><a class="button" href="${mail}">${copy.pendingButton}</a> <span>${copy.pendingOr} <a href="mailto:${safeAddress}">${safeAddress}</a></span></p>` : ''}
+            ${booking ? `<p class="cform__links"><a href="${booking}">${copy.book}</a></p>` : ''}
           </div>`;
   }
 

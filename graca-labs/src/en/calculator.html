@@ -47,7 +47,6 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <p class="calc-head__name">The Meter</p>
       <h1 id="calc-title">What is manual work costing you?</h1>
       <p class="lede">Add up the hours your team spends on repetitive tasks (copying data, filling in forms, checking, forwarding) and see what that costs per year.</p>
     </section>
@@ -57,9 +56,9 @@
         <fieldset class="calc__presets" id="presets" hidden>
           <legend>Start with an industry example</legend>
           <div class="calc__preset-options">
-            <button type="button" data-preset="hospitality">AL / Hotel</button>
+            <button type="button" data-preset="hospitality">Rentals and hotels</button>
             <button type="button" data-preset="clinic">Clinic</button>
-            <button type="button" data-preset="office">Real Estate / Accounting</button>
+            <button type="button" data-preset="office">Real estate and accounting</button>
           </div>
         </fieldset>
         <div class="field">
@@ -70,25 +69,26 @@
           </div>
         </div>
         <div class="field">
-          <label for="horas">Hours per person per week on repetitive tasks</label>
+          <label for="horas">Hours a week, per person</label>
+          <p class="field__hint">Only time on repetitive tasks: copying, filling in, checking, forwarding.</p>
           <div class="field__row">
-            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Hours per person per week on repetitive tasks">
+            <input type="range" id="horas-r" min="0" max="60" step="1" value="8" tabindex="-1" aria-label="Hours a week, per person">
             <span class="field__input"><input type="text" id="horas" name="horas" min="0" max="60" step="0.5" value="8" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">h</span></span>
           </div>
         </div>
         <div class="field">
-          <label for="custo">Hourly cost per person (€)</label>
+          <label for="custo">Hourly cost per person</label>
           <p class="field__hint">Salary plus employer costs, divided by hours worked.</p>
           <div class="field__row">
-            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Hourly cost per person (€)">
+            <input type="range" id="custo-r" min="0" max="120" step="1" value="22" tabindex="-1" aria-label="Hourly cost per person">
             <span class="field__input"><input type="text" id="custo" name="custo" min="0" max="1000" step="0.5" value="22" inputmode="decimal" autocomplete="off"><span class="field__unit" aria-hidden="true">€/h</span></span>
           </div>
         </div>
         <div class="field">
-          <label for="auto">Share that could be automated (%)</label>
+          <label for="auto">Share that could be automated</label>
           <p class="field__hint">It’s rarely all of it. If you’re not sure, start with half.</p>
           <div class="field__row">
-            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Share that could be automated (%)">
+            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Share that could be automated">
             <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
           </div>
         </div>
@@ -114,12 +114,13 @@
           <div><dt>Hours per year</dt><dd id="r-horas">—</dd></div>
           <div><dt>Equivalent to</dt><dd id="r-fte">—</dd></div>
         </dl>
-        <div class="ticker">
-          <p class="label">This year so far</p>
-          <p class="ticker__value"><span class="ticker__dot" aria-hidden="true"></span><span id="r-tick">—</span></p>
-          <p class="ticker__note">The yearly cost spread from 1 January to this second.</p>
+        <p class="calc__working" id="r-working"></p>
+        <p class="ticker">So far this year: <strong id="r-tick">—</strong>, counting from 1 January.</p>
+        <a class="button calc__audit" id="calc-audit" href="contact.html">Request an audit of this workflow</a>
+        <div class="calc__foot">
+          <button type="button" class="calc__share" id="share" hidden>Copy link to this estimate</button>
+          <p class="calc__disclaimer">An estimate based on your inputs, not a quote.</p>
         </div>
-        <a class="button calc__audit" id="calc-audit" href="contact.html">Audit this workflow</a>
         </div>
       </div>
     </section>
@@ -129,7 +130,7 @@
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">
         <h2 id="wait-title">Every month you wait adds <span id="r-mes2">—</span>.</h2>
-        <pre class="bars" id="bars" aria-hidden="true"></pre>
+        <div class="bars" id="bars" aria-hidden="true"></div>
         <table class="wait__table">
           <caption class="sr-only">Accumulated cost by waiting time</caption>
           <thead><tr><th scope="col">If you wait</th><th scope="col">Accumulated cost</th></tr></thead>
@@ -140,11 +141,13 @@
 
     <section class="frame method" aria-labelledby="method-title">
       <div class="method__inner">
-        <h2 id="method-title" class="label">How we calculate it</h2>
+        <h2 id="method-title">How we calculate it</h2>
+        <div class="method__body">
         <p><code>people × hours per week × automatable share × weeks per year</code> gives the hours per year.
           Times the hourly cost gives the cost per year. “Equivalent to” divides the hours by 40 hours × weeks per year.</p>
         <p>It’s an estimate of paid time spent on work that could be automated, not a promise of savings:
           automating has its own costs and not every freed hour turns into money. It helps you decide whether it’s worth a closer look.</p>
+        </div>
       </div>
     </section>
 
@@ -153,8 +156,10 @@
   <section class="closing" aria-labelledby="fecho-title">
     <div class="frame closing__inner">
       <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Lisbon time <time class="lisboa-hora">—</time></p>
-      <h2 id="fecho-title" class="closing__title">Want to see this with real numbers?</h2>
-      <p class="closing__sub">We look at your team’s processes and tell you where automation pays off.</p>
+      <div class="closing__text">
+        <h2 id="fecho-title" class="closing__title">Want to see this with real numbers?</h2>
+        <p class="closing__sub">We look at your team’s processes and tell you where automation pays off.</p>
+      </div>
       <div class="closing__actions">
         <a class="button" href="contact.html">Let’s talk</a>
       </div>
@@ -169,7 +174,7 @@
         <pre class="ascii__out" aria-hidden="true"></pre>
       </figure>
       <nav class="site-footer__nav" aria-label="Footer">
-        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a><a href="mailto:hello@gracalabs.com">Email</a><a href="privacy.html">Privacy Policy</a>
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a><a href="mailto:hello@gracalabs.com">Email</a><a href="privacy.html">Privacy policy</a>
       </nav>
     </div>
     <div class="frame site-footer__base">
