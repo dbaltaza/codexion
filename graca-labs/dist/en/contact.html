@@ -56,12 +56,23 @@
           </ol>
         </div>
         <div class="cpage__form">
-          <div class="contact-pending">
-            <p class="cform__title">Tell us about the task by email.</p>
-            <p class="contact-pending__note">A few lines are enough: what the task is, how often it happens and which tools it touches.</p>
-            <p class="contact-pending__actions"><a class="button" href="mailto:hello@gracalabs.com?subject=Audit%20request&amp;body=The%20task%3A%0A%0AHow%20often%20it%20happens%3A%0A%0ATools%20involved%3A%0A">Email us</a> <span>or write to <a href="mailto:hello@gracalabs.com">hello@gracalabs.com</a></span></p>
+          <form class="cform" id="cform" action="https://formspree.io/f/mbgygpko" method="post">
+            <fieldset class="cform__fields">
+              <div class="cform__field"><label for="f-nome">Name</label><input id="f-nome" name="name" autocomplete="name" placeholder="Jane Smith" maxlength="120" required></div>
+              <div class="cform__field"><label for="f-email">Work email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="jane@company.com" maxlength="254" required></div>
+              <div class="cform__field"><label for="f-msg">What task wastes the most time right now?</label><textarea id="f-msg" name="message" rows="5" placeholder="Every week we copy invoices from email into the accounting software…" maxlength="2000" required></textarea></div>
+              <p class="cform__hint" id="cform-estimate" hidden></p>
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+              <button class="button cform__send" type="submit">Request an audit</button>
+            </fieldset>
+            <div class="cform__links">
+              <p class="cform__status" id="cform-status" role="status" tabindex="-1"></p>
+              
             
-          </div>
+            <p>You can also email <a href="mailto:gracalabs@gmail.com">gracalabs@gmail.com</a></p>
+            </div>
+          </form>
+          <script src="../contact.js" defer></script>
         </div>
       </div>
       <dl class="cfacts">
@@ -81,7 +92,7 @@
         <pre class="ascii__out" aria-hidden="true"></pre>
       </figure>
       <nav class="site-footer__nav" aria-label="Footer">
-        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a><a href="mailto:hello@gracalabs.com">Email</a><a href="privacy.html">Privacy policy</a>
+        <a href="index.html#estudio">Studio</a><a href="calculator.html">The Meter</a><a href="contact.html">Contact</a><a href="mailto:gracalabs@gmail.com">Email</a><a href="privacy.html">Privacy policy</a>
       </nav>
     </div>
     <div class="frame site-footer__base">

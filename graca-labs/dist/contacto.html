@@ -56,12 +56,23 @@
           </ol>
         </div>
         <div class="cpage__form">
-          <div class="contact-pending">
-            <p class="cform__title">Conte-nos a tarefa por email.</p>
-            <p class="contact-pending__note">Bastam umas linhas: que tarefa é, com que frequência acontece e que programas usa.</p>
-            <p class="contact-pending__actions"><a class="button" href="mailto:hello@gracalabs.com?subject=Pedido%20de%20auditoria&amp;body=A%20tarefa%3A%0A%0ACom%20que%20frequ%C3%AAncia%20acontece%3A%0A%0AProgramas%20que%20usa%3A%0A">Enviar email</a> <span>ou escreva para <a href="mailto:hello@gracalabs.com">hello@gracalabs.com</a></span></p>
+          <form class="cform" id="cform" action="https://formspree.io/f/mbgygpko" method="post">
+            <fieldset class="cform__fields">
+              <div class="cform__field"><label for="f-nome">Nome</label><input id="f-nome" name="name" autocomplete="name" placeholder="Ana Silva" maxlength="120" required></div>
+              <div class="cform__field"><label for="f-email">Email profissional</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="ana@empresa.pt" maxlength="254" required></div>
+              <div class="cform__field"><label for="f-msg">Que tarefa ocupa mais tempo neste momento?</label><textarea id="f-msg" name="message" rows="5" placeholder="Todas as semanas copiamos as faturas do email para o programa de contabilidade…" maxlength="2000" required></textarea></div>
+              <p class="cform__hint" id="cform-estimate" hidden></p>
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+              <button class="button cform__send" type="submit">Pedir auditoria</button>
+            </fieldset>
+            <div class="cform__links">
+              <p class="cform__status" id="cform-status" role="status" tabindex="-1"></p>
+              
             
-          </div>
+            <p>Também pode escrever para <a href="mailto:gracalabs@gmail.com">gracalabs@gmail.com</a></p>
+            </div>
+          </form>
+          <script src="contact.js" defer></script>
         </div>
       </div>
       <dl class="cfacts">
@@ -81,7 +92,7 @@
         <pre class="ascii__out" aria-hidden="true"></pre>
       </figure>
       <nav class="site-footer__nav" aria-label="Rodapé">
-        <a href="index.html#estudio">Estúdio</a><a href="calculadora.html">Taxímetro</a><a href="contacto.html">Contacto</a><a href="mailto:hello@gracalabs.com">Email</a><a href="privacidade.html">Privacidade</a>
+        <a href="index.html#estudio">Estúdio</a><a href="calculadora.html">Taxímetro</a><a href="contacto.html">Contacto</a><a href="mailto:gracalabs@gmail.com">Email</a><a href="privacidade.html">Privacidade</a>
       </nav>
     </div>
     <div class="frame site-footer__base">

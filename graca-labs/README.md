@@ -99,7 +99,7 @@ a escala do zoom (`×1` a `×2 500`) e o exemplo do Taxímetro (5 pessoas, 8 h, 
 - **Pedidos de auditoria.** Configure o URL público `https://formspree.io/f/…` em `formspreeEndpoint`
   no `site.config.json` ou em `GRACA_FORMSPREE_ENDPOINT` no ambiente do build. O formulário envia
   nome, email profissional, descrição e a estimativa do Taxímetro (quando disponível) ao Formspree.
-  Configure `hello@gracalabs.com` como destinatário no Formspree. O link de email continua disponível.
+  Configure `gracalabs@gmail.com` como destinatário no Formspree. O link de email continua disponível.
 - **Marcação direta.** Se existir um evento de 15 minutos no Cal.com, o respetivo URL em `bookingUrl`
   acrescenta um link na página de contacto.
 - **Domínio.** Não está definido, por isso não há `canonical` nem tags Open Graph com URL absoluto.

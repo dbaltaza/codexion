@@ -731,7 +731,7 @@ p.statement__rest {
 .field--more summary::-webkit-details-marker { display: none; }
 .field--more summary::before {
   content: ""; flex: none; width: 1.25rem; height: 1.25rem;
-  border: 1px solid var(--faint); border-radius: 2px;
+  border: 1px solid var(--dim); border-radius: 2px;
   background:
     linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat,
     linear-gradient(currentColor, currentColor) center / 1px 9px no-repeat;
