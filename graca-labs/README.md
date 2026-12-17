@@ -1,6 +1,6 @@
 # Graça Labs: site
 
-Homepage estática do estúdio Graça Labs. HTML e CSS, sem frameworks e sem backend. O JavaScript (`src/motion.js`) desenha a gravura em ASCII e faz as entradas; sem ele, a página mostra a gravura normal e todo o texto.
+Homepage estática do estúdio Graça Labs, que ajuda empresas a usar IA: auditoria, pôr a funcionar num problema concreto, ensinar a equipa e acompanhar (a automação é um meio, não o que se anuncia). HTML e CSS, sem frameworks e sem backend. O JavaScript (`src/motion.js`) desenha a gravura em ASCII e faz as entradas; sem ele, a página mostra a gravura normal e todo o texto.
 Fica nesta pasta para não misturar com o projeto C na raiz do repositório.
 
 ## Comandos
@@ -36,8 +36,8 @@ substituir o WebP: o ASCII é gerado a partir dele. Funciona melhor com traço c
 
 ## Calculadora
 
-`calculadora.html` estima o custo anual do trabalho repetitivo que podia ser automático:
-`pessoas × horas/semana × % automatizável × semanas/ano × custo/hora`. Mostra:
+`calculadora.html` estima o custo anual do trabalho repetitivo que a IA podia aliviar:
+`pessoas × horas/semana × % que a IA alivia × semanas/ano × custo/hora`. Mostra:
 - o custo por ano e por mês, as horas e o equivalente em pessoas a tempo inteiro (40 h × as semanas de trabalho por ano);
 - o acumulado do ano até ao segundo atual;
 - o custo de adiar 3, 6, 12 e 24 meses, em barras ASCII.
@@ -69,7 +69,7 @@ As ruas da Fig. 3 vêm do OpenStreetMap (`assets/ruas-graca.json`, gerado por
 `scripts/extract-streets.mjs` a partir da API oficial). A atribuição «© OpenStreetMap contributors»
 está no rodapé e é obrigatória pela licença ODbL: não a tire enquanto o mapa estiver na página.
 
-Os cartões de «O que se pode automatizar» (`data-ascii-glyph`) desenham em caracteres o SVG que trazem dentro: o azulejo, o arco e o símbolo do setor, sobre o azul `--azul-fundo`. Sem JS, mostra-se o próprio SVG.
+Os cartões de «Onde a IA já pode ajudar» (`data-ascii-glyph`) desenham em caracteres o SVG que trazem dentro: o azulejo, o arco e o símbolo do setor, sobre o azul `--azul-fundo`. Sem JS, mostra-se o próprio SVG.
 
 Com `prefers-reduced-motion: reduce`, o ASCII é desenhado uma vez e fica parado, sem entradas animadas.
 
@@ -88,6 +88,8 @@ O JS lê o `lang` da página para os textos e os números (`pt-PT` ou `en-GB`). 
 liga cada página à sua tradução. Quem mudar texto numa língua deve mudar também na outra.
 
 ## Filme de lançamento
+
+**Desatualizado desde 17/12/2026:** o filme e o vídeo demo ainda vendem automação.
 
 `film/index.html` é o filme de 32 s (inglês, 1920×1080, 60 fps, 120 BPM), 100 % determinístico em código com `window.seek(segundos)`, gravura e mapa em ASCII ao vivo e som sintetizado (`-14 LUFS`).
 Abre-se no browser com controlos interativos (Espaço, ←/→, R); `npm run film` sintetiza o áudio e exporta `film/graca-labs-launch-en-16x9.mp4`

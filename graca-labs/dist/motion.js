@@ -452,8 +452,8 @@
       else { this.pin = [-9.13095, 38.71639]; this.label = EN ? 'Graça Church' : 'Igreja da Graça'; this.el.dataset.pin = 'shape'; }
       this.xEl.textContent = '×' + this.fmt(13 / span);
       this.whereEl.textContent = EN
-        ? (span > 1.5 ? 'Portugal, the whole process' : span > .03 ? 'Lisbon, one workflow' : 'Largo da Graça, the task')
-        : (span > 1.5 ? 'Portugal, o processo inteiro' : span > .03 ? 'Lisboa, um workflow' : 'Largo da Graça, a tarefa');
+        ? (span > 1.5 ? 'Portugal, the whole business' : span > .03 ? 'Lisbon, one problem' : 'Largo da Graça, the task')
+        : (span > 1.5 ? 'Portugal, a empresa toda' : span > .03 ? 'Lisboa, um problema' : 'Largo da Graça, a tarefa');
       this.knob.style.left = (this.s * 100).toFixed(1) + '%';
       let pt;
       this.sample(this.cols, this.rows, (g, w, h) => {

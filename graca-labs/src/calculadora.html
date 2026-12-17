@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Taxímetro · Quanto custa não automatizar · Graça Labs</title>
-  <meta name="claude:search" content="Calculadora em português que estima quanto dinheiro uma equipa perde por ano em tarefas repetitivas que podiam ser automatizadas com IA. Ajusta-se o número de pessoas, as horas por semana, o custo por hora e a parte automatizável, e vê-se o total anual, mensal, o acumulado do ano a contar em tempo real e o custo de adiar. Fundo claro cor de calcário, tipografia Merriweather, com barras em ASCII.">
-  <meta name="description" content="Estime quanto a sua equipa gasta por ano em tarefas repetitivas que podiam ser automáticas, e quanto custa adiar.">
+  <title>Taxímetro · Quanto custa o trabalho repetitivo · Graça Labs</title>
+  <meta name="claude:search" content="Calculadora em português que estima quanto dinheiro uma equipa perde por ano em tarefas repetitivas que a IA podia aliviar. Ajusta-se o número de pessoas, as horas por semana, o custo por hora e a parte que a IA pode aliviar, e vê-se o total anual, mensal, o acumulado do ano a contar em tempo real e o custo de adiar. Fundo claro cor de calcário, tipografia Merriweather, com barras em ASCII.">
+  <meta name="description" content="Estime quanto a sua equipa gasta por ano em tarefas repetitivas que a IA podia aliviar, e quanto custa adiar.">
   <meta name="theme-color" content="#f5f5f3">
   <meta name="color-scheme" content="light">
   <script>
@@ -48,7 +48,7 @@
 
   <main id="conteudo">
     <section class="frame calc-head" aria-labelledby="calc-title">
-      <h1 id="calc-title">Quanto custa não automatizar?</h1>
+      <h1 id="calc-title">Quanto custa o trabalho repetitivo?</h1>
       <p class="lede">Some as horas que a equipa passa em tarefas repetitivas (copiar dados, preencher, validar, reencaminhar) e veja quanto isso custa por ano.</p>
     </section>
 
@@ -86,10 +86,10 @@
           </div>
         </div>
         <div class="field">
-          <label for="auto">Parte que podia ser automática</label>
+          <label for="auto">Parte que a IA podia aliviar</label>
           <p class="field__hint">Raramente é tudo. Se não souber, comece por metade.</p>
           <div class="field__row">
-            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Parte que podia ser automática">
+            <input type="range" id="auto-r" min="0" max="100" step="5" value="50" tabindex="-1" aria-label="Parte que a IA podia aliviar">
             <span class="field__input"><input type="text" id="auto" name="auto" min="0" max="100" step="5" value="50" inputmode="numeric" autocomplete="off"><span class="field__unit" aria-hidden="true">%</span></span>
           </div>
         </div>
@@ -117,7 +117,7 @@
         </dl>
         <p class="calc__working" id="r-working"></p>
         <p class="ticker">Este ano, até hoje: <strong id="r-tick">—</strong>, a contar de 1 de janeiro.</p>
-        <a class="button calc__audit" id="calc-audit" href="contacto.html">Pedir auditoria deste processo</a>
+        <a class="button calc__audit" id="calc-audit" href="contacto.html">Pedir auditoria deste problema</a>
         <div class="calc__foot">
           <button type="button" class="calc__share" id="share" hidden>Copiar ligação para esta estimativa</button>
           <p class="calc__disclaimer">Uma estimativa feita com os seus valores, não um orçamento.</p>
@@ -130,7 +130,7 @@
 
     <section class="frame wait" aria-labelledby="wait-title">
       <div class="wait__inner">
-        <h2 id="wait-title">Cada mês sem automatizar soma <span id="r-mes2">—</span>.</h2>
+        <h2 id="wait-title">Cada mês de espera soma <span id="r-mes2">—</span>.</h2>
         <div class="bars" id="bars" aria-hidden="true"></div>
         <table class="wait__table">
           <caption class="sr-only">Custo acumulado por tempo de espera</caption>
@@ -144,10 +144,10 @@
       <div class="method__inner">
         <h2 id="method-title">Como fazemos a conta</h2>
         <div class="method__body">
-        <p><code>pessoas × horas por semana × parte automática × semanas por ano</code> dá as horas por ano.
+        <p><code>pessoas × horas por semana × parte que a IA alivia × semanas por ano</code> dá as horas por ano.
           Vezes o custo por hora dá o custo por ano. «Equivale a» divide as horas por 40 horas × semanas por ano.</p>
-        <p>É uma estimativa do tempo pago que vai para trabalho automatizável, não uma promessa de poupança:
-          automatizar tem custos próprios e nem todas as horas libertadas viram dinheiro. Serve para decidir se vale a pena olhar com atenção.</p>
+        <p>É uma estimativa do tempo pago que vai para trabalho onde a IA pode ajudar, não uma promessa de poupança:
+          pôr a IA a trabalhar tem custos próprios e nem todas as horas libertadas viram dinheiro. Serve para decidir se vale a pena olhar com atenção.</p>
         </div>
       </div>
     </section>
@@ -159,7 +159,7 @@
       <p class="closing__time"><span class="closing__dot" aria-hidden="true"></span>Em Lisboa são <time class="lisboa-hora">—</time></p>
       <div class="closing__text">
         <h2 id="fecho-title" class="closing__title">Quer ver isto com números reais?</h2>
-        <p class="closing__sub">Olhamos para os processos da sua equipa e dizemos-lhe onde a automação paga.</p>
+        <p class="closing__sub">Olhamos para os processos da sua equipa e dizemos-lhe onde a IA compensa.</p>
       </div>
       <div class="closing__actions">
         <a class="button" href="contacto.html">Vamos conversar</a>
